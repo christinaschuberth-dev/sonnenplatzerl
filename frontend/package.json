@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "mapbox-gl": "^3.22.0",
+    "mapbox-gl-shadow-simulator": "^0.68.2",
     "pinia": "^3.0.4",
     "vue": "^3.5.32",
     "vue-router": "^5.0.4"
