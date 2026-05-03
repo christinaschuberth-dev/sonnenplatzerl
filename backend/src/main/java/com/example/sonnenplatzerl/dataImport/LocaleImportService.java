@@ -3,6 +3,7 @@ package com.example.sonnenplatzerl.dataImport;
 import com.example.sonnenplatzerl.dto.LocaleImportDTO;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +17,7 @@ public class LocaleImportService {
         this.localeJpaRepository = localeJpaRepository;
     }
 
-
+    @Transactional      //bewirkt, dass alle gespeicherten Lokale gesammelt und dann gemeinsam in DB gespeichert werden (sonst immer nur 1 Zeile gespeichert)
     public void processAndSaveLocales(JsonNode response) {
         int total = 0;
         int skipped = 0;
@@ -47,6 +48,13 @@ public class LocaleImportService {
             Locale locale = localeMapper.toEntity(localeImportDTO);
             localeJpaRepository.save(locale);
             saved++;
+            if (saved == 1) {
+                System.out.println("Erstes Lokal gespeichert: " + locale.getName());
+                System.out.println("Count in DB: " + localeJpaRepository.count());
+            }
+            if (saved <= 3) {
+                System.out.println("OsmId: " + locale.getOsmId() + ", Name: " + locale.getName());
+            }
         }
         System.out.println("Total: " + total + ", Skipped: " + skipped + ", Saved: " + saved);
     }

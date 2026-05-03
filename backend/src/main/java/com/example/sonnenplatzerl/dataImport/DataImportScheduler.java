@@ -16,7 +16,7 @@ public class DataImportScheduler {
     }
 
     @Scheduled(cron = "0 0 4 L * ?")
-            //(fixedRate = 120000)  //zum testen alle 2 Minuten TODO enfernen
+            //(fixedRate = 300000)  //zum testen alle 2 Minuten TODO enfernen
     public void importData() {
         JsonNode response = overpassService.fetchLocales();
         localeImportService.processAndSaveLocales(response);

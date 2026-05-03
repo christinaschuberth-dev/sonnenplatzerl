@@ -129,7 +129,7 @@ public class LocaleMapper {
         }
 
         //restliche Felder im DTO setzen
-        localeImportDTO.setOsmId(getTextOrNull(properties, "@id"));
+        localeImportDTO.setOsmId(feature.get("type").asString() + "/" + feature.get("id").asString());  //type + id weil sie nur in Kombination einzigartig sind
         localeImportDTO.setName(feature.get("tags").get("name").asString());
         localeImportDTO.setCity(getTextOrNull(properties, "addr:city"));
         localeImportDTO.setCountry(getTextOrNull(properties, "addr:country"));
