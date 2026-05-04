@@ -6,9 +6,9 @@ services:
     ports:
       - "5435:5432"
     environment:
-      POSTGRES_DB: sonnenplatzerl_db
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: schattenplatzerl
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - postgis_data:/var/lib/postgresql/data
 volumes:
