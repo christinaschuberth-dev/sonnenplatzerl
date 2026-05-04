@@ -1,4 +1,4 @@
-package com.example.sonnenplatzerl.repository;
+package com.example.sonnenplatzerl.repositories;
 
 import com.example.sonnenplatzerl.entities.User;
 import org.springframework.data.repository.CrudRepository;

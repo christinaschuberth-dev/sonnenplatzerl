@@ -36,7 +36,6 @@ const userLoginForm = async () => {
       userInput: formData.userInput.value,
       password: formData.password.value
     };
-    console.log(user);
     await userStore.loginUser(user);
     await router.push("/"); //weiteres auf favoriten listen pushen
 

@@ -1,4 +1,4 @@
-package com.example.sonnenplatzerl.dto;
+package com.example.sonnenplatzerl.dtos;
 
 import lombok.*;
 import org.locationtech.jts.geom.Geometry;
