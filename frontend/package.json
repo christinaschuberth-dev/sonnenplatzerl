@@ -9,13 +9,17 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@regle/core": "^1.23.2",
+    "@regle/rules": "^1.23.2",
+    "axios": "^1.15.2",
+    "bootstrap": "^5.3.8",
     "pinia": "^3.0.4",
+    "regle": "^0.0.2",
     "vue": "^3.5.32",
     "vue-router": "^5.0.4"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.6",
-    "bootstrap": "^4.0.0-beta",
     "jquery": "^4.0.0",
     "popper.js": "^1.16.1",
     "vite": "^8.0.8",

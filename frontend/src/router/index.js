@@ -8,8 +8,13 @@ const routes = [
     component: HomeView
   },
   {
-    path: '/login',
-    component: () => import('@/views/LoginView.vue')
+    path: '/userLogin',
+    component: () => import('@/views/LoginRegisterView.vue'),
+    props: true
+  },
+  {
+    path: '/registerAccepted',
+    component: () => import('@/views/RegisterAcceptedView.vue')
   }
 ]
 
