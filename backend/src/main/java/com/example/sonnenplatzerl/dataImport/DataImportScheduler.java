@@ -1,5 +1,8 @@
+/*
+Zuständig für regelmäßiges Importieren der Lokaldaten von OverpassAPI und
+weiterleiten an localeImportService.
+*/
 package com.example.sonnenplatzerl.dataImport;
-
 import tools.jackson.databind.JsonNode;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -16,7 +19,7 @@ public class DataImportScheduler {
     }
 
     @Scheduled(cron = "0 0 4 L * ?")
-            //(fixedRate = 300000)  //zum testen alle 2 Minuten TODO enfernen
+            //(fixedRate = 300000)  //zum testen alle 5 Minuten TODO enfernen
     public void importData() {
         JsonNode response = overpassService.fetchLocales();
         localeImportService.processAndSaveLocales(response);

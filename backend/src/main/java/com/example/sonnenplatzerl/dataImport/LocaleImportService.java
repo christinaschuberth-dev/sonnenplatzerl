@@ -1,5 +1,9 @@
-package com.example.sonnenplatzerl.dataImport;
+/*
+Zuständig für Prüfung der Gültigkeit der erhaltenen Daten, Weiterleiten an Mapper und
+Speichern in der DB.
+*/
 
+package com.example.sonnenplatzerl.dataImport;
 import com.example.sonnenplatzerl.dto.LocaleImportDTO;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
@@ -19,12 +23,12 @@ public class LocaleImportService {
 
     @Transactional      //bewirkt, dass alle gespeicherten Lokale gesammelt und dann gemeinsam in DB gespeichert werden (sonst immer nur 1 Zeile gespeichert)
     public void processAndSaveLocales(JsonNode response) {
-        int total = 0;
-        int skipped = 0;
-        int saved = 0;
+//        int total = 0;
+//        int skipped = 0;
+//        int saved = 0;
 
         for (JsonNode feature : response.get("elements")) {
-            total++;
+//            total++;
             //erst überprüfen ob obligatorische Daten vorhanden sind
             JsonNode properties = feature.get("tags");
             JsonNode geometry = feature.get("geometry");
@@ -40,22 +44,22 @@ public class LocaleImportService {
             }
 
             if (properties == null || properties.get("name") == null || !hasGeometry) {
-                skipped++;
+//                skipped++;
                 continue;
             }
             //dann in DTO umwandeln, in Entity umwandeln und speichern
             LocaleImportDTO localeImportDTO = localeMapper.mapNodeToDTO(feature);
             Locale locale = localeMapper.toEntity(localeImportDTO);
             localeJpaRepository.save(locale);
-            saved++;
-            if (saved == 1) {
-                System.out.println("Erstes Lokal gespeichert: " + locale.getName());
-                System.out.println("Count in DB: " + localeJpaRepository.count());
-            }
-            if (saved <= 3) {
-                System.out.println("OsmId: " + locale.getOsmId() + ", Name: " + locale.getName());
-            }
+//            saved++ //testing
+//            if (saved == 1) {
+//                System.out.println("Erstes Lokal gespeichert: " + locale.getName());
+//                System.out.println("Count in DB: " + localeJpaRepository.count());
+//            }
+//            if (saved <= 3) {
+//                System.out.println("OsmId: " + locale.getOsmId() + ", Name: " + locale.getName());
+//            }
         }
-        System.out.println("Total: " + total + ", Skipped: " + skipped + ", Saved: " + saved);
+//        System.out.println("Total: " + total + ", Skipped: " + skipped + ", Saved: " + saved);
     }
 }

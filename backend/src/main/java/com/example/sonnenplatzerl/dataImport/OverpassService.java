@@ -1,11 +1,11 @@
+/*
+Zuständig für OverpassAPI Abfrage.
+ */
 package com.example.sonnenplatzerl.dataImport;
-
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
-
-
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 

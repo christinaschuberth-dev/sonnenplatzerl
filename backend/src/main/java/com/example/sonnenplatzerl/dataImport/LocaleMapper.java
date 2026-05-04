@@ -1,5 +1,9 @@
-package com.example.sonnenplatzerl.dataImport;
+/*
+Zuständig für Umwandeln der ehaltenen Daten in GeoJson, Speichern in  DTOs,
+Umwandeln in Entities und Zurückgeben der Entities an LocaleImportService.
+*/
 
+package com.example.sonnenplatzerl.dataImport;
 import com.example.sonnenplatzerl.dto.LocaleImportDTO;
 import com.example.sonnenplatzerl.entities.Category;
 import com.example.sonnenplatzerl.entities.Locale;
@@ -8,7 +12,6 @@ import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
 import tools.jackson.databind.JsonNode;
 import org.locationtech.jts.geom.*;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,14 +41,14 @@ public class LocaleMapper {
 
         switch (feature.get("type").asString()) {
 
-            case "node":
+            case "node":    //für einfache Koordinaten (Punkte)
                 double lat = feature.get("lat").asDouble();
                 double lng = feature.get("lon").asDouble();
                 Point point = geometryFactory.createPoint(new Coordinate(lng, lat));
                 localeImportDTO.setLocation(point);
                 break;
 
-            case "way":
+            case "way":     //für Polygone
                 JsonNode wayGeometry = feature.get("geometry");
                 int size = wayGeometry.size();
                 if (size < 3) break;
@@ -59,7 +62,7 @@ public class LocaleMapper {
                         wayGeometry.get(size - 1).get("lat").asDouble()
                 );
 
-                // nur als Polygon speichern wenn der Ring geschlossen ist (also erste und letzte Coordinate gleich ist)
+                // nur als Polygon speichern, wenn der Ring geschlossen ist (also erste und letzte Coordinate gleich ist)
                 if (!first.equals(last)) {
                     // nicht geschlossen → nur als Punkt speichern
                     localeImportDTO.setLocation(geometryFactory.createPoint(first));
@@ -78,7 +81,7 @@ public class LocaleMapper {
                 localeImportDTO.setLocation(wayPolygon.getCentroid());
                 break;
 
-            case "relation":
+            case "relation":    //für Multipolygone(vereinfacht-Löcher nicht berücksichtigt)
                 JsonNode members = feature.get("members");
                 List<Polygon> relationPolygons = new ArrayList<>();
                 for (JsonNode member : members) {
