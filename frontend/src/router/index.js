@@ -2,10 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router';
 import HomeView from '@/views/HomeView.vue';
 
 const routes = [
-
   {
     path: '/',
-    component: HomeView
+    redirect: '/map'
+  },
+  {
+    path: '/map',
+    component: () => import('@/views/MapView.vue')
   },
   {
     path: '/userLogin',
@@ -20,7 +23,7 @@ const routes = [
 
 const router = createRouter({
   routes,
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(import.meta.env.BASE_URL)
 })
 
 export default router
