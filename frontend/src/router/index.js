@@ -1,17 +1,29 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
+import HomeView from '@/views/HomeView.vue';
+
+const routes = [
+  {
+    path: '/',
+    redirect: '/map'
+  },
+  {
+    path: '/map',
+    component: () => import('@/views/MapView.vue')
+  },
+  {
+    path: '/userLogin',
+    component: () => import('@/views/LoginRegisterView.vue'),
+    props: true
+  },
+  {
+    path: '/registerAccepted',
+    component: () => import('@/views/RegisterAcceptedView.vue')
+  }
+]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      redirect: '/map'
-    },
-    {
-      path: '/map',
-      component: () => import('@/views/MapView.vue')
-    }
-  ],
+  routes,
+  history: createWebHistory(import.meta.env.BASE_URL)
 })
 
 export default router

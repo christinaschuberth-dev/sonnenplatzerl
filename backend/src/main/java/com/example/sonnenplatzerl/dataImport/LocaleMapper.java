@@ -4,7 +4,7 @@ Umwandeln in Entities und Zurückgeben der Entities an LocaleImportService.
 */
 
 package com.example.sonnenplatzerl.dataImport;
-import com.example.sonnenplatzerl.dto.LocaleImportDTO;
+import com.example.sonnenplatzerl.dtos.LocaleImportDTO;
 import com.example.sonnenplatzerl.entities.Category;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.repositories.CategoryJpaRepository;

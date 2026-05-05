@@ -1,3 +1,8 @@
 <script setup></script>
-<template><p>HomeView</p></template>
+
+
+<template>
+<p>hello pau</p>
+
+</template>
 <style scoped></style>

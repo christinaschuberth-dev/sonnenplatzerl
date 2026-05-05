@@ -4,7 +4,7 @@ Speichern in der DB.
 */
 
 package com.example.sonnenplatzerl.dataImport;
-import com.example.sonnenplatzerl.dto.LocaleImportDTO;
+import com.example.sonnenplatzerl.dtos.LocaleImportDTO;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
 import org.springframework.transaction.annotation.Transactional;
