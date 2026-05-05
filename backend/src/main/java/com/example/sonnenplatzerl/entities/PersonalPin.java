@@ -17,12 +17,15 @@ public class PersonalPin {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false)
-    private int personalPinId;
+    private int pinId;
     @Column(nullable = false)
-    private String localeName;
+    private String pinName;
     @Column(columnDefinition = "geometry(Point, 4326)", nullable = false)
-    private Point location;
+    private Point pinLocation;
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category pinCategory;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 }
