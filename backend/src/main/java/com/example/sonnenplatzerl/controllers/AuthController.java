@@ -40,8 +40,10 @@ public class AuthController {
     authenticationManager.authenticate(usernamePasswordAuthenticationToken);
 
     String token = jwtTokenUtil.generateToken(userDetails);
+    String username = userDetails.getUsername();
 
-    return new AuthResponseDTO(token);
+
+    return new AuthResponseDTO(token, username);
   }
 
   @PostMapping("/register")

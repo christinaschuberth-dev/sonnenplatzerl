@@ -1,20 +1,21 @@
 <script setup>
 import {useRegle} from "@regle/core";
 import {  between,required, email, minLength, maxLength,  numeric, withMessage } from '@regle/rules';
-import { reactive, ref } from 'vue';
+import {computed, reactive, ref} from 'vue';
 import { useUserStore } from '@/stores/user.js';
 import { useRoute, useRouter } from 'vue-router';
 
 
 const submitted = ref(false);
+const loginError = ref(false);
 const userStore = useUserStore();
 const router = useRouter();
 
 
-const formData = {
-  userInput: ref(''),
-  password: ref('')
-};
+const state = reactive({
+  userInput: '',
+  password: ''
+});
 
 const rules = {
   userInput: {
@@ -25,7 +26,16 @@ const rules = {
   }
 };
 
-const { r$ } = useRegle(formData, rules, {lazy : true});
+const { r$ } = useRegle(state, rules, {lazy : true});
+
+function showError(field) {
+  if (!field || !field.$dirty) return ''; //return an empty string which won't give a class -> therefore errors won't be shown as soon as page is reloaded
+  if (field.$pending) return ''; //still waiting for the server message
+  if (field.$invalid) return 'is-invalid';//if every (if) has been checked return is the field valid or not
+}
+
+const userInputErrors = computed(() => r$.userInput.$silentErrors);
+const passwordErrors = computed(() => r$.password.$silentErrors);
 
 
 const userLoginForm = async () => {
@@ -33,11 +43,17 @@ const userLoginForm = async () => {
   submitted.value = true;
   if (valid) {
     const user = {
-      userInput: formData.userInput.value,
-      password: formData.password.value
+      userInput: state.userInput,
+      password: state.password
     };
     await userStore.loginUser(user);
-    await router.push("/"); //weiteres auf favoriten listen pushen
+    if(userStore.jwt != null){
+      await router.push("/lieblingsLokale"); //weiteres auf favoriten listen pushen
+    } else {
+      loginError.value = true;
+      console.log("you are not a known user -> register first")
+    }
+
 
   }
 }
@@ -48,24 +64,41 @@ const userLoginForm = async () => {
 
     <form class="column g-3 w-100 my-4" @submit.prevent="userLoginForm">
       <div class="form-floating mb-3">
-        <input type="text" class="form-control" id="userInput" placeholder="BenutzernameOrEmail" v-model="r$.$value.userInput">
+        <input
+            type="text"
+            class="form-control"
+            id="userInput"
+            placeholder="BenutzernameOrEmail"
+            v-model="state.userInput"
+            :class="showError(r$.userInput)"
+            @blur="r$.userInput.$touch()"
+        >
         <label for="userInput">Benutzername oder Email</label>
-        <template v-if="submitted">
-          <small v-for="error in r$.userInput.$errors" :key="error">{{ error }}</small>
+        <small style="color: red" v-for="error in userInputErrors" :key="error.$uid">
+        {{ error }}
+      </small>
+      </div>
+
+      <div class="form-floating mb-3">
+        <input
+            type="password"
+            class="form-control"
+            id="password"
+            placeholder="Passwort"
+            aria-describedby="passwordHelpBlock"
+            v-model="state.password"
+            :class="showError(r$.password)"
+            @blur="r$.password.$touch()"
+        >
+        <label for="password">Passwort</label>
+        <small style="color: red" v-for="error in passwordErrors" :key="error.$uid">
+          {{ error }}
+        </small>
+        <template v-if="loginError">
+          <small style="color: red"  class="mb-3">E-Mail, Benutzername oder Passwort ist falsch</small>
         </template>
       </div>
-      <div class="form-floating mb-3">
-        <input type="password" class="form-control" id="password" placeholder="Passwort" aria-describedby="passwordHelpBlock" v-model="r$.$value.password">
-        <label for="password">Passwort</label>
-        <div id="passwordHelpBlock" class="form-text">
-          <small>
-            Passwort vergessen?
-          </small>
-          <template v-if="submitted">
-            <small v-for="error in r$.password.$errors" :key="error">{{ error }}</small>
-          </template>
-        </div>
-      </div>
+
       <div>
         <button type="submit" class="btn btn-primary mb-3 w-100">Login</button>
       </div>

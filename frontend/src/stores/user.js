@@ -4,7 +4,7 @@ const SERVER = '/api/auth';
 
 export const useUserStore = defineStore('user', {
   state: () => ({
-    users: [],
+    jwt: null,
     error: null
   }),
   actions: {
@@ -22,7 +22,6 @@ export const useUserStore = defineStore('user', {
       try {
         this.error = null;
         const response = await axios.post(SERVER + "/register", user);
-        this.user.push(response.data);
       } catch (err) {
         this.handleError(err);
       }
@@ -31,20 +30,11 @@ export const useUserStore = defineStore('user', {
       try {
         this.error = null;
         const response = await axios.post(SERVER + "/login", user);
-        this.user.push(response.data);
+        this.jwt = response.data;
+        localStorage.setItem("jwt", response.data.jwt);
       } catch (err) {
         this.handleError(err);
       }
     },
-    async getUserById(id){
-      try {
-        this.error = null;
-        const data = await axios.get(`${SERVER}/${id}`);
-        return data.data;
-      } catch (err) {
-        this.handleError(err);
-      }
-    }
-
   }
 })

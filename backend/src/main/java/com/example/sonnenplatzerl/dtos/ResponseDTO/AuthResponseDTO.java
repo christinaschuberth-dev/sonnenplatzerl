@@ -7,4 +7,5 @@ import lombok.Data;
 @AllArgsConstructor
 public class AuthResponseDTO {
   private String jwt;
+  private String username;
 }
