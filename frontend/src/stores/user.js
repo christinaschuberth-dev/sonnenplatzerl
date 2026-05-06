@@ -30,11 +30,15 @@ export const useUserStore = defineStore('user', {
       try {
         this.error = null;
         const response = await axios.post(SERVER + "/login", user);
-        this.jwt = response.data;
+        this.jwt = response.data.jwt;
         localStorage.setItem("jwt", response.data.jwt);
       } catch (err) {
         this.handleError(err);
       }
     },
+    logout(){
+        localStorage.removeItem("jwt");
+        this.jwt = null;
+    }
   }
 })

@@ -51,9 +51,7 @@ const userLoginForm = async () => {
       await router.push("/lieblingsLokale"); //weiteres auf favoriten listen pushen
     } else {
       loginError.value = true;
-      console.log("you are not a known user -> register first")
     }
-
 
   }
 }
