@@ -1,4 +1,4 @@
-package com.example.sonnenplatzerl.dtos.ResponseDTO;
+package com.example.sonnenplatzerl.dtos.responseDTO;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -4,7 +4,7 @@ Speichern in der DB.
 */
 
 package com.example.sonnenplatzerl.dataImport;
-import com.example.sonnenplatzerl.dtos.LocaleImportDTO;
+import com.example.sonnenplatzerl.dao.LocaleImportDAO;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,8 +48,8 @@ public class LocaleImportService {
                 continue;
             }
             //dann in DTO umwandeln, in Entity umwandeln und speichern
-            LocaleImportDTO localeImportDTO = localeMapper.mapNodeToDTO(feature);
-            Locale locale = localeMapper.toEntity(localeImportDTO);
+            LocaleImportDAO localeImportDAO = localeMapper.mapNodeToDTO(feature);
+            Locale locale = localeMapper.toEntity(localeImportDAO);
             localeJpaRepository.save(locale);
 //            saved++ //testing
 //            if (saved == 1) {

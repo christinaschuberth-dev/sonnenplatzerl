@@ -1,6 +1,6 @@
 package com.example.sonnenplatzerl.services;
 
-import com.example.sonnenplatzerl.dtos.RequestDTO.AuthRegisterRequestDTO;
+import com.example.sonnenplatzerl.dtos.requestDTO.AuthRegisterRequestDTO;
 import com.example.sonnenplatzerl.entities.User;
 import com.example.sonnenplatzerl.mapper.UserMap;
 import com.example.sonnenplatzerl.repositories.UserRepository;

@@ -3,7 +3,9 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import mapboxgl from 'mapbox-gl/dist/mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import {useLocaleStore} from "@/stores/locale.js";
 
+const localeStore = useLocaleStore();
 const mapContainer = ref(null)
 let map = null
 
@@ -13,11 +15,47 @@ onMounted(() => {
   map = new mapboxgl.Map({
     container: mapContainer.value,
     style: 'mapbox://styles/mapbox/standard',
+    config: {
+      basemap: {
+        //lightPreset: 'dusk',
+        showPointOfInterestLabels: false
+      }
+    },
     center: [16.38, 48.22],
     zoom: 15
   })
 
-  map.on('load', () => {
+  //One time when the map loads
+  map.on('load', async () => {
+
+    const bounds = map.getBounds();
+
+    const boundingBoxCoor = {
+      sw: bounds.getSouthWest(),
+      ne: bounds.getNorthEast()
+    }
+    await localeStore.getLocaleList(boundingBoxCoor);
+
+    localeStore.locales.forEach(locale => {
+      map.addSource('locale-data', {
+        "type": "geojson",
+        "data": locale.location
+      });
+    })
+
+    map.addLayer({
+      id: 'locales',
+      // References the GeoJSON source defined above
+      // and does not require a `source-layer`
+      source: 'locale-data',
+      type: 'symbol',
+      layout: {
+        // Set the label content to the
+        // feature's `name` property
+        'text-field': ['get', 'name']
+      }
+    });
+
     new ShadeMap({
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
       date: new Date(),
@@ -26,21 +64,38 @@ onMounted(() => {
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
-        getSourceUrl: ({ x, y, z }) =>
+        getSourceUrl: ({x, y, z}) =>
             `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-        getElevation: ({ r, g, b }) => (r * 256 + g + b / 256) - 32768
+        getElevation: ({r, g, b}) => (r * 256 + g + b / 256) - 32768
       },
       getFeatures: () =>
-          map.querySourceFeatures('composite', { sourceLayer: 'building' })
+          map.querySourceFeatures('composite', {sourceLayer: 'building'})
               .filter(f => f.properties?.height)
     }).addTo(map)
-  })
-})
+  });
+
+
+
+//By every movement of the map do this
+  map.on('moveend', async () =>{
+    const bounds = map.getBounds();
+
+    const boundingBoxCoor = {
+      sw: bounds.getSouthWest(),
+      ne: bounds.getNorthEast()
+    }
+    map.getSource('locale-data').setData(await localeStore.getLocaleList(boundingBoxCoor)) ;
+
+  });
+});
+
+
 
 onUnmounted(() => {
   map?.remove()
   map = null
 })
+
 </script>
 
 <template>

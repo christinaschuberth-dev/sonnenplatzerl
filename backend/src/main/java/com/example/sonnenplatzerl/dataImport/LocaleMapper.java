@@ -4,7 +4,7 @@ Umwandeln in Entities und Zurückgeben der Entities an LocaleImportService.
 */
 
 package com.example.sonnenplatzerl.dataImport;
-import com.example.sonnenplatzerl.dtos.LocaleImportDTO;
+import com.example.sonnenplatzerl.dao.LocaleImportDAO;
 import com.example.sonnenplatzerl.entities.Category;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.repositories.CategoryJpaRepository;
@@ -35,8 +35,8 @@ public class LocaleMapper {
         return (node != null && !node.isNull()) ? node.asString() : null;
     }
 
-    public LocaleImportDTO mapNodeToDTO(JsonNode feature) {
-        LocaleImportDTO localeImportDTO = new LocaleImportDTO();
+    public LocaleImportDAO mapNodeToDTO(JsonNode feature) {
+        LocaleImportDAO localeImportDAO = new LocaleImportDAO();
         JsonNode properties = feature.get("tags");
 
         switch (feature.get("type").asString()) {
@@ -45,7 +45,7 @@ public class LocaleMapper {
                 double lat = feature.get("lat").asDouble();
                 double lng = feature.get("lon").asDouble();
                 Point point = geometryFactory.createPoint(new Coordinate(lng, lat));
-                localeImportDTO.setLocation(point);
+                localeImportDAO.setLocation(point);
                 break;
 
             case "way":     //für Polygone
@@ -65,7 +65,7 @@ public class LocaleMapper {
                 // nur als Polygon speichern, wenn der Ring geschlossen ist (also erste und letzte Coordinate gleich ist)
                 if (!first.equals(last)) {
                     // nicht geschlossen → nur als Punkt speichern
-                    localeImportDTO.setLocation(geometryFactory.createPoint(first));
+                    localeImportDAO.setLocation(geometryFactory.createPoint(first));
                     break;
                 }
 
@@ -77,8 +77,8 @@ public class LocaleMapper {
                     );
                 }
                 Geometry wayPolygon = geometryFactory.createPolygon(wayCoordinates);
-                localeImportDTO.setOutline(wayPolygon);
-                localeImportDTO.setLocation(wayPolygon.getCentroid());
+                localeImportDAO.setOutline(wayPolygon);
+                localeImportDAO.setLocation(wayPolygon.getCentroid());
                 break;
 
             case "relation":    //für Multipolygone(vereinfacht-Löcher nicht berücksichtigt)
@@ -125,49 +125,49 @@ public class LocaleMapper {
                     Geometry relationGeometry = geometryFactory.createMultiPolygon(
                             relationPolygons.toArray(new Polygon[0])
                     );
-                    localeImportDTO.setOutline(relationGeometry);
-                    localeImportDTO.setLocation(relationGeometry.getCentroid());
+                    localeImportDAO.setOutline(relationGeometry);
+                    localeImportDAO.setLocation(relationGeometry.getCentroid());
                 }
                 break;
         }
 
         //restliche Felder im DTO setzen
-        localeImportDTO.setOsmId(feature.get("type").asString() + "/" + feature.get("id").asString());  //type + id weil sie nur in Kombination einzigartig sind
-        localeImportDTO.setName(feature.get("tags").get("name").asString());
-        localeImportDTO.setCity(getTextOrNull(properties, "addr:city"));
-        localeImportDTO.setCountry(getTextOrNull(properties, "addr:country"));
-        localeImportDTO.setPostcode(getTextOrNull(properties, "addr:postcode"));
-        localeImportDTO.setStreetname(getTextOrNull(properties, "addr:street") + " " + (getTextOrNull(properties, "addr:housenumber")));
-        localeImportDTO.setCuisine(getTextOrNull(properties, "cuisine"));
+        localeImportDAO.setOsmId(feature.get("type").asString() + "/" + feature.get("id").asString());  //type + id weil sie nur in Kombination einzigartig sind
+        localeImportDAO.setName(feature.get("tags").get("name").asString());
+        localeImportDAO.setCity(getTextOrNull(properties, "addr:city"));
+        localeImportDAO.setCountry(getTextOrNull(properties, "addr:country"));
+        localeImportDAO.setPostcode(getTextOrNull(properties, "addr:postcode"));
+        localeImportDAO.setStreetname(getTextOrNull(properties, "addr:street") + " " + (getTextOrNull(properties, "addr:housenumber")));
+        localeImportDAO.setCuisine(getTextOrNull(properties, "cuisine"));
 
         if(feature.get("tags").get("wheelchair") != null) {
             if(feature.get("tags").get("wheelchair").asString().equalsIgnoreCase("yes")){
-                localeImportDTO.setWheelchair(true);
+                localeImportDAO.setWheelchair(true);
             } else if(feature.get("tags").get("wheelchair").asString().equalsIgnoreCase("no")) {
-                localeImportDTO.setWheelchair(false);
+                localeImportDAO.setWheelchair(false);
             }
         }
 
         if(feature.get("tags").get("outdoor_seating") != null) {
             if (feature.get("tags").get("outdoor_seating").asString().equalsIgnoreCase("yes")) {
-                localeImportDTO.setOutdoorSeating(true);
+                localeImportDAO.setOutdoorSeating(true);
             } else if (feature.get("tags").get("outdoor_seating").asString().equalsIgnoreCase("no")) {
-                localeImportDTO.setOutdoorSeating(false);
+                localeImportDAO.setOutdoorSeating(false);
             }
         }
 
-        localeImportDTO.setWebsiteLink(getTextOrNull(properties, "website"));
-        localeImportDTO.setEmail(getTextOrNull(properties, "email"));
-        localeImportDTO.setCategoryName(getTextOrNull(properties, "amenity"));
+        localeImportDAO.setWebsiteLink(getTextOrNull(properties, "website"));
+        localeImportDAO.setEmail(getTextOrNull(properties, "email"));
+        localeImportDAO.setCategoryName(getTextOrNull(properties, "amenity"));
 
-        return localeImportDTO;
+        return localeImportDAO;
 
     }
 
-    public Locale toEntity(LocaleImportDTO localeImportDTO) {
+    public Locale toEntity(LocaleImportDAO localeImportDAO) {
 
         //Prüfen, ob Lokal schon in der DB ist
-        String osmId = localeImportDTO.getOsmId();
+        String osmId = localeImportDAO.getOsmId();
         Optional<Locale> existingLocale = localeJpaRepository.findByOsmId(osmId);
 
         Locale locale;
@@ -178,28 +178,28 @@ public class LocaleMapper {
             locale.setOsmId(osmId);
         }
 
-        Optional<Category> existingCategory = categoryJpaRepository.findByName(localeImportDTO.getCategoryName());
+        Optional<Category> existingCategory = categoryJpaRepository.findByName(localeImportDAO.getCategoryName());
         Category category;
         if (existingCategory.isPresent()) {
             category = existingCategory.get();
         } else {
             Category newCategory = new Category();
-            newCategory.setName(localeImportDTO.getCategoryName());
+            newCategory.setName(localeImportDAO.getCategoryName());
             category = categoryJpaRepository.save(newCategory);
         }
         
-        locale.setLocation(localeImportDTO.getLocation());
-        locale.setOutline(localeImportDTO.getOutline());
-        locale.setName(localeImportDTO.getName());
-        locale.setCity(localeImportDTO.getCity());
-        locale.setCountry(localeImportDTO.getCountry());
-        locale.setPostcode(localeImportDTO.getPostcode());
-        locale.setStreetname(localeImportDTO.getStreetname());
-        locale.setCuisine(localeImportDTO.getCuisine());
-        locale.setWheelchair(localeImportDTO.isWheelchair());
-        locale.setOutdoorSeating(localeImportDTO.isOutdoorSeating());
-        locale.setWebsiteLink(localeImportDTO.getWebsiteLink());
-        locale.setEmail(localeImportDTO.getEmail());
+        locale.setLocation(localeImportDAO.getLocation());
+        locale.setOutline(localeImportDAO.getOutline());
+        locale.setName(localeImportDAO.getName());
+        locale.setCity(localeImportDAO.getCity());
+        locale.setCountry(localeImportDAO.getCountry());
+        locale.setPostcode(localeImportDAO.getPostcode());
+        locale.setStreetname(localeImportDAO.getStreetname());
+        locale.setCuisine(localeImportDAO.getCuisine());
+        locale.setWheelchair(localeImportDAO.isWheelchair());
+        locale.setOutdoorSeating(localeImportDAO.isOutdoorSeating());
+        locale.setWebsiteLink(localeImportDAO.getWebsiteLink());
+        locale.setEmail(localeImportDAO.getEmail());
         locale.setCategory(category);
         return locale;
     }

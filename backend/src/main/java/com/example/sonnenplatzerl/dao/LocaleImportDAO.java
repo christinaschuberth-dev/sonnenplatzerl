@@ -1,4 +1,4 @@
-package com.example.sonnenplatzerl.dtos;
+package com.example.sonnenplatzerl.dao;
 
 import lombok.*;
 import org.locationtech.jts.geom.Geometry;
@@ -9,7 +9,7 @@ import org.locationtech.jts.geom.Point;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class LocaleImportDTO {
+public class LocaleImportDAO {
 
     private String osmId;
     private Point location;

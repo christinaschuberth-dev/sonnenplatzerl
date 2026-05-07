@@ -1,4 +1,4 @@
-package com.example.sonnenplatzerl.dtos.RequestDTO;
+package com.example.sonnenplatzerl.dtos.requestDTO;
 
 import lombok.Data;
 
