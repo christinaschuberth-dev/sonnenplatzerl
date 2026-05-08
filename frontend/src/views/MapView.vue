@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import mapboxgl from 'mapbox-gl/dist/mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import LocaleDetails from "@/components/LocaleDetails.vue";
 
 const mapContainer = ref(null)
 let map = null
@@ -44,12 +45,30 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="mapContainer" class="map-container" />
+  <div class="wrapper">
+    <div ref="mapContainer" class="map-container" />
+    <LocaleDetails class="localeCard"/>
+  </div>
 </template>
 
 <style scoped>
 .map-container {
   width: 100%;
+  height: 100%;
+}
+
+.wrapper {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  width: 100%;
   height: 100vh;
+}
+
+.localeCard {
+  position: absolute;
+  bottom: 0;
+  margin-bottom: 3vh;
+  z-index: 1;
 }
 </style>
