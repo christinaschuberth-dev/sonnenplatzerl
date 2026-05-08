@@ -49,6 +49,7 @@ public class LocaleMapper {
                 break;
 
             case "way":     //für Polygone
+                System.out.println("Way gefunden: " + feature.get("tags").get("name"));
                 JsonNode wayGeometry = feature.get("geometry");
                 int size = wayGeometry.size();
                 if (size < 3) break;
@@ -77,11 +78,13 @@ public class LocaleMapper {
                     );
                 }
                 Geometry wayPolygon = geometryFactory.createPolygon(wayCoordinates);
+                System.out.println("Outline wird gesetzt: " + wayPolygon);
                 localeImportDTO.setOutline(wayPolygon);
                 localeImportDTO.setLocation(wayPolygon.getCentroid());
                 break;
 
             case "relation":    //für Multipolygone(vereinfacht-Löcher nicht berücksichtigt)
+                System.out.println("Relation gefunden: " + feature.get("tags").get("name"));
                 JsonNode members = feature.get("members");
                 List<Polygon> relationPolygons = new ArrayList<>();
                 for (JsonNode member : members) {
@@ -189,6 +192,7 @@ public class LocaleMapper {
         }
         
         locale.setLocation(localeImportDTO.getLocation());
+        System.out.println("Outline in toEntity: " + localeImportDTO.getOutline());
         locale.setOutline(localeImportDTO.getOutline());
         locale.setName(localeImportDTO.getName());
         locale.setCity(localeImportDTO.getCity());

@@ -1,8 +1,9 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import mapboxgl from 'mapbox-gl'
+import mapboxgl from 'mapbox-gl/dist/mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import LocaleDetails from "@/components/LocaleDetails.vue";
 import {useNotificationStore} from "@/stores/notificationStore.js";
 
 const notificationStore = useNotificationStore();
@@ -33,7 +34,6 @@ onMounted(() => {
   }
 
   map.on('load', () => {
-
     new ShadeMap({
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
       date: new Date(),
@@ -42,12 +42,12 @@ onMounted(() => {
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
-        getSourceUrl: ({x, y, z}) =>
+        getSourceUrl: ({ x, y, z }) =>
             `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-        getElevation: ({r, g, b}) => (r * 256 + g + b / 256) - 32768
+        getElevation: ({ r, g, b }) => (r * 256 + g + b / 256) - 32768
       },
       getFeatures: () =>
-          map.querySourceFeatures('composite', {sourceLayer: 'building'})
+          map.querySourceFeatures('composite', { sourceLayer: 'building' })
               .filter(f => f.properties?.height)
     }).addTo(map)
   })
@@ -75,12 +75,30 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="mapContainer" class="map-container" />
+  <div class="wrapper">
+    <div ref="mapContainer" class="map-container" />
+    <LocaleDetails class="localeCard"/>
+  </div>
 </template>
 
 <style scoped>
 .map-container {
   width: 100%;
+  height: 100%;
+}
+
+.wrapper {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  width: 100%;
   height: 100vh;
+}
+
+.localeCard {
+  position: absolute;
+  bottom: 0;
+  margin-bottom: 3vh;
+  z-index: 1;
 }
 </style>
