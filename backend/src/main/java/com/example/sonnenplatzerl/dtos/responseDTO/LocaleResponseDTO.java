@@ -1,6 +1,9 @@
 package com.example.sonnenplatzerl.dtos.responseDTO;
 
+import com.bedatadriven.jackson.datatype.jts.serialization.GeometrySerializer;
+import com.example.sonnenplatzerl.dtos.requestDTO.PointDTO;
 import com.example.sonnenplatzerl.entities.Category;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,7 +19,7 @@ public class LocaleResponseDTO {
 
   private int localeId;
   private String osmId;
-  private Point location;
+  private PointDTO location;
   private String name;
   private String city;
   private String country;
@@ -27,6 +30,6 @@ public class LocaleResponseDTO {
   private boolean outdoorSeating;
   private String websiteLink;
   private String email;
-  private Category category;
+  private CategoryResponseDTO category;
 
 }

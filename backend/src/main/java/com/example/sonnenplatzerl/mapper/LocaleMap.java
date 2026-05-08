@@ -1,5 +1,7 @@
 package com.example.sonnenplatzerl.mapper;
 
+import com.example.sonnenplatzerl.dtos.requestDTO.PointDTO;
+import com.example.sonnenplatzerl.dtos.responseDTO.CategoryResponseDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
 import com.example.sonnenplatzerl.entities.Locale;
 import org.springframework.stereotype.Component;
@@ -14,7 +16,7 @@ public class LocaleMap {
     return new LocaleResponseDTO(
             locale.getLocaleId(),
             locale.getOsmId(),
-            locale.getLocation(),
+            new PointDTO(locale.getLocation().getCoordinate().getX(), locale.getLocation().getCoordinate().getY()),
             locale.getName(),
             locale.getCity(),
             locale.getCountry(),
@@ -25,7 +27,7 @@ public class LocaleMap {
             locale.isOutdoorSeating(),
             locale.getWebsiteLink(),
             locale.getEmail(),
-            locale.getCategory()
+            new CategoryResponseDTO(locale.getCategory().getCategoryId(),locale.getCategory().getName())
     );
   }
 

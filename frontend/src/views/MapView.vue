@@ -36,12 +36,23 @@ onMounted(() => {
     }
     await localeStore.getLocaleList(boundingBoxCoor);
 
-    localeStore.locales.forEach(locale => {
+    const featureCollection = {
+      type: "FeatureCollection",
+      features: localeStore.locales.map(locale => ({
+        type: "Feature",
+        geometry: locale.location,
+        properties: {
+          name: locale.name,
+          city: locale.city
+        }
+      }))
+    };
+
       map.addSource('locale-data', {
         "type": "geojson",
-        "data": locale.location
+        "data": featureCollection
       });
-    })
+
 
     map.addLayer({
       id: 'locales',

@@ -15,17 +15,7 @@ public interface LocaleJpaRepository extends JpaRepository<Locale, Integer> {
     Optional<Locale> findByOsmId(String osmId);
 
 
-
-//  @Query(value = " SELECT *FROM locale l WHERE l.location ST_MakeEnvelope(:swLng,:swLat,:neLng,:neLat, 4326) AND ST_Within( l.location, ST_MakeEnvelope(:swLng,:swLat,:neLng,:neLat, 4326))", nativeQuery = true)
-//  List<Locale> findWithinBounds(
-//          @Param("swLng") double swLng,
-//          @Param("swLat") double swLat,
-//          @Param("neLng") double neLng,
-//          @Param("neLat") double neLat
-//  );
-
-
-  @Query(value = "SELECT * FROM locale l WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326))", nativeQuery = true)
+  @Query(value = "SELECT * FROM locale l WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326)) AND l.outline IS NULL", nativeQuery = true)
   List<Locale> findWithinBounds(
           @Param("swLng") double swLng,
           @Param("swLat") double swLat,

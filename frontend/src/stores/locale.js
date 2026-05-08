@@ -22,7 +22,7 @@ export const useLocaleStore = defineStore('locales', {
       console.log(boundingBoxCoor, "hzhz")
       try {
         this.error = null;
-        const response = await axios.post(SERVER, boundingBoxCoor);
+        const response = await axios.get(SERVER+'?swLngStr='+boundingBoxCoor.sw.lng+'&swLatStr='+boundingBoxCoor.sw.lat+'&neLngStr='+boundingBoxCoor.ne.lng+'&neLatStr='+boundingBoxCoor.ne.lat);
         console.log(response.data)
         this.locales = response.data;
       } catch (err) {
