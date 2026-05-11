@@ -1,23 +1,39 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import mapboxgl from 'mapbox-gl/dist/mapbox-gl'
+import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import {useNotificationStore} from "@/stores/notificationStore.js";
 
+const notificationStore = useNotificationStore();
 const mapContainer = ref(null);
 let map = null;
+const mapFailed = ref(false);
 
 onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
-  map = new mapboxgl.Map({
-    container: mapContainer.value,
-    style: 'mapbox://styles/mapbox/standard',
-    center: [16.38, 48.22],
-    zoom: 15
-  });
+  if (!mapboxgl.supported()) {  //
+    mapFailed.value = true;
+    notificationStore.showMessage("WebGL wird vom Browser nicht unterstützt.");
+  }
+
+  try {
+    map = new mapboxgl.Map({
+      container: mapContainer.value,
+      style: 'mapbox://styles/mapbox/standard',
+      center: [16.38, 48.22],
+      zoom: 15
+    });
+  } catch (err) {
+      console.error(err);
+      mapFailed.value = true;
+      notificationStore.showMessage('Karte konnte nicht initialisiert werden. ' +
+          'Versuchen Sie, die App in einem anderen Browser zu verwenden.');
+  }
 
   map.on('load', () => {
+
     new ShadeMap({
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
       date: new Date(),
