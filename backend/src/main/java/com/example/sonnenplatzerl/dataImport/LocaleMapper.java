@@ -178,8 +178,18 @@ public class LocaleMapper {
             locale.setOsmId(osmId);
         }
 
+        List<String> allowedCategories = List.of(
+                "restaurant", "cafe", "bar", "pub", "food_court", "fast_food",
+                "public_building"
+        );
+        if (!allowedCategories.contains(localeImportDAO.getCategoryName())){
+          return null;
+        }
+
         Optional<Category> existingCategory = categoryJpaRepository.findByName(localeImportDAO.getCategoryName());
+
         Category category;
+
         if (existingCategory.isPresent()) {
             category = existingCategory.get();
         } else {

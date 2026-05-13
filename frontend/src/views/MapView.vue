@@ -5,9 +5,50 @@ import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
 
+import basicPin from "@/assets/icons/basicPin.png";
+import pubPin from "@/assets/icons/pubPinSun.png";
+import barPin from "@/assets/icons/barPinSun.png";
+import cafePin from "@/assets/icons/cafePinSun.png";
+import publicBuildingPin from "@/assets/icons/publicBuildingPinSun.png";
+import restaurantPin from "@/assets/icons/restaurantPinSun.png";
+import favPin from "@/assets/icons/starPinSun.png";
+
+
+
 const localeStore = useLocaleStore();
-const mapContainer = ref(null)
-let map = null
+const mapContainer = ref(null);
+const featureCollection = ref();
+let map = null;
+
+
+
+const updateLocales = async () =>{
+  const bounds = map.getBounds();
+
+  const boundingBoxCoor = {
+    sw: bounds.getSouthWest(),
+    ne: bounds.getNorthEast()
+  }
+  await localeStore.getLocaleList(boundingBoxCoor);
+
+  featureCollection.value = {
+    type: "FeatureCollection",
+    features: localeStore.locales.map(locale => ({
+      type: "Feature",
+      geometry: {
+        type: "Point",
+        coordinates: [locale.location.lng, locale.location.lat]
+      },
+      properties: {
+        label: locale.category.name,
+        name: locale.name,
+        city: locale.city
+      }
+    }))
+  };
+
+  return featureCollection;
+}
 
 onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
@@ -28,42 +69,72 @@ onMounted(() => {
   //One time when the map loads
   map.on('load', async () => {
 
-    const bounds = map.getBounds();
+    await updateLocales();
 
-    const boundingBoxCoor = {
-      sw: bounds.getSouthWest(),
-      ne: bounds.getNorthEast()
-    }
-    await localeStore.getLocaleList(boundingBoxCoor);
+    map.addSource('locale-data', {
+      "type": "geojson",
+      "data": featureCollection.value
+    });
 
-    const featureCollection = {
-      type: "FeatureCollection",
-      features: localeStore.locales.map(locale => ({
-        type: "Feature",
-        geometry: locale.location,
-        properties: {
-          name: locale.name,
-          city: locale.city
-        }
-      }))
-    };
 
-      map.addSource('locale-data', {
-        "type": "geojson",
-        "data": featureCollection
+    /* const loadIcon = (url, name) => new Promise((resolve, reject) => {
+      map.loadImage(url, (error, image) => {
+        if (error) reject(error);
+        map.addImage(name, image, {sdf: true});
+        resolve();
       });
+    }); */
+
+    const loadIcon = (url, name) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        // Sobald das Bild geladen ist, wird es Mapbox übergeben
+        if (!map.hasImage(name)) {
+          map.addImage(name, img);
+        }
+        resolve();
+      };
+      img.onerror = (e) => {
+        console.error("Fehler beim Rendern des SVG-Objekts:", e);
+        reject(e);
+      };
+      img.src = url; // Hier wird die Import-URL zugewiesen
+    });
+
+    await Promise.all([
+      loadIcon(basicPin, 'basicPin'),
+      loadIcon(barPin, 'barPin'),
+      loadIcon(pubPin, 'pubPin'),
+      loadIcon(cafePin, 'cafePin'),
+      loadIcon(favPin, 'favPin'),
+      loadIcon(publicBuildingPin, 'publicBuildingPin'),
+      loadIcon(restaurantPin, 'restaurantPin')
+    ]);
 
 
     map.addLayer({
       id: 'locales',
-      // References the GeoJSON source defined above
-      // and does not require a `source-layer`
       source: 'locale-data',
       type: 'symbol',
       layout: {
-        // Set the label content to the
-        // feature's `name` property
-        'text-field': ['get', 'name']
+        'icon-image': [
+            'match',
+            ['get', 'label'],
+            'pub', 'pubPin',
+            'restaurant', 'restaurantPin',
+            'cafe', 'cafePin',
+            'bar', 'barPin',
+            'food_court', 'restaurantPin',
+            'fast_food', 'restaurantPin',
+            'publicBuilding', 'publicBuildingPin',
+            'basicPin'
+        ],
+        'icon-size': 0.6,
+        'icon-anchor': 'bottom',
+        //'text-field': ['get', 'name']
+      },
+      paint: {
+        'icon-opacity': 1.0,
       }
     });
 
@@ -86,16 +157,12 @@ onMounted(() => {
   });
 
 
-
 //By every movement of the map do this
   map.on('moveend', async () =>{
-    const bounds = map.getBounds();
 
-    const boundingBoxCoor = {
-      sw: bounds.getSouthWest(),
-      ne: bounds.getNorthEast()
-    }
-    map.getSource('locale-data').setData(await localeStore.getLocaleList(boundingBoxCoor)) ;
+    await updateLocales();
+
+    map.getSource('locale-data').setData(featureCollection.value) ;
 
   });
 });

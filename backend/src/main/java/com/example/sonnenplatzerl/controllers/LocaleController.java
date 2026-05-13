@@ -25,13 +25,8 @@ public class LocaleController {
 
   @GetMapping
   @ResponseBody
-  //ResponseEntity List
+
   public ResponseEntity<List<LocaleResponseDTO>> getLocaleList(@RequestParam String swLngStr, @RequestParam String swLatStr, @RequestParam String neLngStr, @RequestParam String neLatStr ){
     return new ResponseEntity<>(localeService.getLocaleList(swLngStr, swLatStr, neLngStr, neLatStr), HttpStatus.OK);
-//    System.out.println(swLngStr);
-//    System.out.println(swLatStr);
-//    System.out.println(neLngStr);
-//    System.out.println(neLatStr);
-//    return new ResponseEntity<>("hello", HttpStatus.OK);
   }
 }

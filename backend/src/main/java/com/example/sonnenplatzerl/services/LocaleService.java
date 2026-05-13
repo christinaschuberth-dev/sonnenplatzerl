@@ -1,15 +1,10 @@
 package com.example.sonnenplatzerl.services;
 
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
-import com.example.sonnenplatzerl.dtos.requestDTO.BoundingboxRequestDTO;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.mapper.LocaleMap;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
-import org.locationtech.jts.geom.Coordinate;
-import org.locationtech.jts.geom.GeometryFactory;
-import org.locationtech.jts.geom.Point;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
