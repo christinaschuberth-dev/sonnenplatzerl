@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import mapboxgl from 'mapbox-gl/dist/mapbox-gl'
+import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
@@ -12,7 +12,12 @@ import cafePin from "@/assets/icons/cafePinSun.png";
 import publicBuildingPin from "@/assets/icons/publicBuildingPinSun.png";
 import restaurantPin from "@/assets/icons/restaurantPinSun.png";
 import favPin from "@/assets/icons/starPinSun.png";
+import {useNotificationStore} from "@/stores/notificationStore.js";
 
+const notificationStore = useNotificationStore();
+const mapContainer = ref(null);
+let map = null;
+const mapFailed = ref(false);
 
 
 const localeStore = useLocaleStore();
@@ -53,18 +58,30 @@ const updateLocales = async () =>{
 onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
-  map = new mapboxgl.Map({
-    container: mapContainer.value,
-    style: 'mapbox://styles/mapbox/standard',
-    config: {
-      basemap: {
-        //lightPreset: 'dusk',
-        showPointOfInterestLabels: false
-      }
-    },
-    center: [16.38, 48.22],
-    zoom: 15
-  })
+  if (!mapboxgl.supported()) {  //
+    mapFailed.value = true;
+    notificationStore.showMessage("WebGL wird vom Browser nicht unterstützt.");
+  }
+
+  try {
+    map = new mapboxgl.Map({
+      container: mapContainer.value,
+      style: 'mapbox://styles/mapbox/standard',
+      config: {
+        basemap: {
+          //lightPreset: 'dusk',
+          showPointOfInterestLabels: false
+        }
+      },
+      center: [16.38, 48.22],
+      zoom: 15
+    });
+  } catch (err) {
+      console.error(err);
+      mapFailed.value = true;
+      notificationStore.showMessage('Karte konnte nicht initialisiert werden. ' +
+          'Versuchen Sie, die App in einem anderen Browser zu verwenden.');
+  }
 
   //One time when the map loads
   map.on('load', async () => {
@@ -146,15 +163,30 @@ onMounted(() => {
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
-        getSourceUrl: ({x, y, z}) =>
+        getSourceUrl: ({ x, y, z }) =>
             `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-        getElevation: ({r, g, b}) => (r * 256 + g + b / 256) - 32768
+        getElevation: ({ r, g, b }) => (r * 256 + g + b / 256) - 32768
       },
       getFeatures: () =>
-          map.querySourceFeatures('composite', {sourceLayer: 'building'})
+          map.querySourceFeatures('composite', { sourceLayer: 'building' })
               .filter(f => f.properties?.height)
     }).addTo(map)
+  })
+
+  // Add geolocate control to the map.
+  const geolocate = new mapboxgl.GeolocateControl({
+      positionOptions: {
+        enableHighAccuracy: true
+      },
+      // When active, map will receive updates to the device's location as it changes.
+      trackUserLocation: true,
+      // Arrow next to the location dot to indicate which direction the device is heading.
+      showUserHeading: true
+    })
+    map.addControl(geolocate);
+
   });
+
 
 
 //By every movement of the map do this
@@ -164,15 +196,16 @@ onMounted(() => {
 
     map.getSource('locale-data').setData(featureCollection.value) ;
 
+
   });
-});
 
 
 
 onUnmounted(() => {
   map?.remove()
   map = null
-})
+});
+
 
 </script>
 
