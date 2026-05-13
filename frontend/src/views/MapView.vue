@@ -1,9 +1,10 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, onBeforeMount } from 'vue'
 import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
+
 
 import basicPin from "@/assets/icons/basicPin.png";
 import pubPin from "@/assets/icons/pubPinSun.png";
@@ -17,14 +18,9 @@ import {useNotificationStore} from "@/stores/notificationStore.js";
 const notificationStore = useNotificationStore();
 const mapContainer = ref(null);
 let map = null;
-const mapFailed = ref(false);
-
-
-const localeStore = useLocaleStore();
-const mapContainer = ref(null);
 const featureCollection = ref();
-let map = null;
-
+const mapFailed = ref(false);
+const localeStore = useLocaleStore();
 
 
 const updateLocales = async () =>{
@@ -55,7 +51,7 @@ const updateLocales = async () =>{
   return featureCollection;
 }
 
-onMounted(() => {
+onBeforeMount(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
   if (!mapboxgl.supported()) {  //
@@ -64,6 +60,8 @@ onMounted(() => {
   }
 
   try {
+    console.log("huhu")
+    console.log(mapContainer.value);
     map = new mapboxgl.Map({
       container: mapContainer.value,
       style: 'mapbox://styles/mapbox/standard',
@@ -76,6 +74,8 @@ onMounted(() => {
       center: [16.38, 48.22],
       zoom: 15
     });
+    console.log(map)
+
   } catch (err) {
       console.error(err);
       mapFailed.value = true;
@@ -93,14 +93,6 @@ onMounted(() => {
       "data": featureCollection.value
     });
 
-
-    /* const loadIcon = (url, name) => new Promise((resolve, reject) => {
-      map.loadImage(url, (error, image) => {
-        if (error) reject(error);
-        map.addImage(name, image, {sdf: true});
-        resolve();
-      });
-    }); */
 
     const loadIcon = (url, name) => new Promise((resolve, reject) => {
       const img = new Image();
@@ -171,7 +163,7 @@ onMounted(() => {
           map.querySourceFeatures('composite', { sourceLayer: 'building' })
               .filter(f => f.properties?.height)
     }).addTo(map)
-  })
+  });
 
   // Add geolocate control to the map.
   const geolocate = new mapboxgl.GeolocateControl({
@@ -182,14 +174,11 @@ onMounted(() => {
       trackUserLocation: true,
       // Arrow next to the location dot to indicate which direction the device is heading.
       showUserHeading: true
-    })
-    map.addControl(geolocate);
-
   });
 
+  map.addControl(geolocate);
 
-
-//By every movement of the map do this
+  //By every movement of the map do this
   map.on('moveend', async () =>{
 
     await updateLocales();
@@ -199,6 +188,7 @@ onMounted(() => {
 
   });
 
+});
 
 
 onUnmounted(() => {
@@ -210,7 +200,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="mapContainer" class="map-container" />
+  <div class="wrapper">
+    <div ref="mapContainer" class="map-container" />
+  </div>
 </template>
 
 <style scoped>

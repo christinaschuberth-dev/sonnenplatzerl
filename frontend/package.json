@@ -9,13 +9,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "axios": "^1.16.0",
-    "mapbox-gl": "^3.22.0",
     "@regle/core": "^1.23.2",
     "@regle/rules": "^1.23.2",
     "axios": "^1.15.2",
     "bootstrap": "^5.3.8",
-    "mapbox-gl": "^3.23.0",
+    "mapbox-gl": "^3.23.1",
     "mapbox-gl-shadow-simulator": "^0.68.2",
     "pinia": "^3.0.4",
     "regle": "^0.0.2",
