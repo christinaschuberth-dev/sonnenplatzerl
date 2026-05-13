@@ -68,7 +68,7 @@
       </div>
       <GoogleMapsButton :lat="locale.lat" :lon="locale.lon" class="directions-button"/>
       <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
-      <button type="button" class="btn btn-primary mb-3">Zu Favoriten hinzufügen</button>
+      <button type="button" class="btn btn-primary mb-3">Zu Favoriten hinzufügen</button> <!--TODO: Funktionalität-->
     </div>
   </div>
 </template>
