@@ -18,6 +18,10 @@ const routes = [
   {
     path: '/registerAccepted',
     component: () => import('@/views/RegisterAcceptedView.vue')
+  },
+  {
+    path: '/favorites',
+    component: () => import('@/views/FavoritesView.vue')
   }
 ]
 
