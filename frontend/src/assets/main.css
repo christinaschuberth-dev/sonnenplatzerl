@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Hind:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 
 
 body, #app {
@@ -49,6 +49,7 @@ h4{
     background-color: #FF6D00;
     border: none;
     cursor: pointer;
+    border-radius: 17px;
 }
 
 
@@ -60,17 +61,26 @@ h4{
     align-items: center;
     background-color: #F3F3F3;
     margin: 1rem;
-    border-radius: 10px;
+    padding: 1.5rem;
+    border-radius: 17px;
+    border: none;
+}
+
+.card-body{
+    padding: 0.7rem;
+
 }
 
 .card-element{
+    position: relative;
     background-color: white;
     width: 100%;
-    margin: 1rem;
-    border-radius: 10px;
+    margin: 0.5rem;
+    border-radius: 17px;
 }
 
 .route-button{
     background-color: #515151;
+    width: 100%;
 }
 
