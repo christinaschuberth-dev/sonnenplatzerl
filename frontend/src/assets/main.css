@@ -61,14 +61,13 @@ h4{
     align-items: center;
     background-color: #F3F3F3;
     margin: 1rem;
-    padding: 1.5rem;
+
     border-radius: 17px;
     border: none;
 }
 
 .card-body{
-    padding: 0.7rem;
-
+    padding: 1rem;
 }
 
 .card-element{

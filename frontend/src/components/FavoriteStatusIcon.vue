@@ -15,8 +15,7 @@
     width: 35px;
     height: auto;
     position: absolute;
-    right: 0.5rem;
-    top: 0.5rem;
+    right: 0.8rem;
+    top: 0.8rem;
   }
-
 </style>

@@ -18,16 +18,21 @@
     email: 'office@hawelka.at',
     websiteLink: 'https://hawelka.at',
     lat: '48.2087250100687',
-    lon: '16.369876827647925'
+    lon: '16.369876827647925',
+    categoryName: 'Café'
   }
 
 </script>
 
 <template>
-  <div class="card" style="width: 18rem;">
+  <div class="card">
     <div class="card-body">
       <h5 :class="card-title">{{ locale.name }}</h5>
-      <p class="card-subtitle mb-2 text-body-secondary locale-data">
+      <p>
+        <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
+        {{ locale.categoryName }}
+      </p>
+      <p class="locale-data">
         {{ locale.streetname }}
         ,
         {{ locale.postcode }}
@@ -52,12 +57,11 @@
             <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 -960 960 960" width="15px" fill="black">
               <path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM440-162v-78q-33 0-56.5-23.5T360-320v-40L168-552q-3 18-5.5 36t-2.5 36q0 121 79.5 212T440-162Zm276-102q41-45 62.5-100.5T800-480q0-98-54.5-179T600-776v16q0 33-23.5 56.5T520-680h-80v80q0 17-11.5 28.5T400-560h-80v80h240q17 0 28.5 11.5T600-440v120h40q26 0 47 15.5t29 40.5Z"/>
             </svg>
-            <a :href="locale.websiteLink" target="_blank">{{ locale.websiteLink }}</a>
+            <a :href="locale.websiteLink" target="_blank">zur Website</a>
           </li>
         </ul>
       </div>
       <GoogleMapsButton :lat="locale.lat" :lon="locale.lon" class="route-button"/>
-      <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
       <FavoriteStatusIcon></FavoriteStatusIcon>
     </div>
   </div>
@@ -66,16 +70,7 @@
 <style scoped>
 
 .card-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   position: relative;
-}
-
-.sun-status-icon {
-  position: absolute;
-  top: 0.1rem;
-  left: 0;
 }
 
 ul {
@@ -87,10 +82,6 @@ li {
   margin-right: 0 !important;
 }
 
-.list-inline-item {
-  font-size: 0.6rem;
-}
-
 .list-inline-item + .list-inline-item::before {
   content: "•";
   margin: 1px 1px;
@@ -100,13 +91,15 @@ li {
   list-style-type: none;
 }
 
-li, li a, .locale-data, .locale-data-box {
+li, li a, .locale-data, .locale-data-box .list-inline-item{
   color: #292929 !important;
+  text-decoration-thickness: 1px;
+  font-size: 0.7rem;
+  margin:0;
 }
 
-li, a {
-  text-decoration-thickness: 1px;
-  font-size: 0.8rem;
+.sun-status-icon {
+  width: 25px;
 }
 
 a:hover {
