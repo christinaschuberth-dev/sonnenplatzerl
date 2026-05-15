@@ -28,6 +28,10 @@ const routes = [
     meta: {
       requiresAuth: true
     }
+  },
+  {
+    path: '/favorites',
+    component: () => import('@/views/FavoritesView.vue')
   }
 ]
 

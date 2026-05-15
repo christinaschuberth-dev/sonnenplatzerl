@@ -13,6 +13,7 @@ import cafePin from "@/assets/icons/cafePinSun.png";
 import publicBuildingPin from "@/assets/icons/publicBuildingPinSun.png";
 import restaurantPin from "@/assets/icons/restaurantPinSun.png";
 import favPin from "@/assets/icons/starPinSun.png";
+import LocaleDetails from "@/components/LocaleDetails.vue";
 import {useNotificationStore} from "@/stores/notificationStore.js";
 
 const notificationStore = useNotificationStore();
@@ -60,8 +61,6 @@ onBeforeMount(() => {
   }
 
   try {
-    console.log("huhu")
-    console.log(mapContainer.value);
     map = new mapboxgl.Map({
       container: mapContainer.value,
       style: 'mapbox://styles/mapbox/standard',
@@ -74,8 +73,6 @@ onBeforeMount(() => {
       center: [16.38, 48.22],
       zoom: 15
     });
-    console.log(map)
-
   } catch (err) {
       console.error(err);
       mapFailed.value = true;
@@ -155,12 +152,12 @@ onBeforeMount(() => {
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
-        getSourceUrl: ({ x, y, z }) =>
+        getSourceUrl: ({x, y, z}) =>
             `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-        getElevation: ({ r, g, b }) => (r * 256 + g + b / 256) - 32768
+        getElevation: ({r, g, b}) => (r * 256 + g + b / 256) - 32768
       },
       getFeatures: () =>
-          map.querySourceFeatures('composite', { sourceLayer: 'building' })
+          map.querySourceFeatures('composite', {sourceLayer: 'building'})
               .filter(f => f.properties?.height)
     }).addTo(map)
   });
@@ -190,7 +187,6 @@ onBeforeMount(() => {
 
 });
 
-
 onUnmounted(() => {
   map?.remove()
   map = null
@@ -202,12 +198,28 @@ onUnmounted(() => {
 <template>
   <div class="wrapper">
     <div ref="mapContainer" class="map-container" />
+    <LocaleDetails class="localeCard"/>
   </div>
 </template>
 
 <style scoped>
 .map-container {
   width: 100%;
+  height: 100%;
+}
+
+.wrapper {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  width: 100%;
   height: 100vh;
+}
+
+.localeCard {
+  position: absolute;
+  bottom: 0;
+  margin-bottom: 3vh;
+  z-index: 1;
 }
 </style>
