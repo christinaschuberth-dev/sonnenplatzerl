@@ -85,21 +85,20 @@
       </div>
 
       <!--Pin-Koordinaten-->
-      <div class="mb-3">
-        <label for="pinCategory">Wo befindet sich dieser Ort?</label>
-        <button type="button" @click="goToMapPicker" class="use-map-picker-button btn btn-primary mb-3">Standort auf Karte wählen</button>
-        <button type="button" @click="useCurrentLocation" class="use-current-position-button btn btn-primary mb-3">Aktueller Standort</button>
+      <div class="mb-3 coordinates-box">
+        <button type="button" @click="goToMapPicker" class="btn btn-primary mb-3">Ort auf Karte wählen</button>
+        <button type="button" @click="useCurrentLocation" class="btn btn-primary mb-3">Aktueller Standort</button>
         <input
             type="text"
             class="form-control"
             id="pinCoordinates"
             :value="pinCoordinates"
-            disabled placeholder="Noch kein Standort gewählt"
+            disabled placeholder="Standort wählen"
         />
       </div>
 
       <!--Submit-->
-      <button type="submit" class="btn btn-primary mb-3 w-100" :disabled="!pinCoordinates || !pinName">Speichern</button>
+      <button type="submit" class="submit-btn btn btn-primary mb-3 w-100" :disabled="!pinCoordinates || !pinName">Speichern</button>
 
     </form>
 
@@ -108,5 +107,11 @@
 </template>
 
 <style scoped>
+  .coordinates-box {
+    margin: 0 1rem 0 1rem;
+  }
 
+  .coordinates-box button {
+    width: 100%;
+  }
 </style>
