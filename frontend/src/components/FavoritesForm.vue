@@ -29,8 +29,11 @@
     });
   }
 
-  function submitForm() {
-    //speichern logik
+  async function submitForm() {
+    newPinStore.name = pinName.value;
+    newPinStore.category = pinCategory.value;
+    await newPinStore.savePin();
+    router.push('/favorites');
   }
 </script>
 
