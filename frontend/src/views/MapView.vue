@@ -4,6 +4,7 @@ import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
+import {useNotificationStore} from "@/stores/notificationStore.js";
 
 
 import basicPin from "@/assets/icons/basicPin.png";
@@ -12,14 +13,20 @@ import barPin from "@/assets/icons/barPinSun.png";
 import cafePin from "@/assets/icons/cafePinSun.png";
 import publicBuildingPin from "@/assets/icons/publicBuildingPinSun.png";
 import restaurantPin from "@/assets/icons/restaurantPinSun.png";
-import favPin from "@/assets/icons/starPinSun.png";
+import starPin from "@/assets/icons/starPinSun.png";
+import pubPinDark from "@/assets/icons/pubPinDark.png";
+import restaurantPinDark from "@/assets/icons/restaurantPinDark.png";
+import barPinDark from "@/assets/icons/barPinDark.png";
+import cafePinDark from "@/assets/icons/cafePinDark.png";
+import starPinDark from "@/assets/icons/starPinDark.png";
 import LocaleDetails from "@/components/LocaleDetails.vue";
-import {useNotificationStore} from "@/stores/notificationStore.js";
+import * as shadeMap from "vue-router/dist/index-BzEKChPW.d.ts";
 
 const notificationStore = useNotificationStore();
 const mapContainer = ref(null);
 let map = null;
 const featureCollection = ref();
+const outlineCollection = ref();
 const mapFailed = ref(false);
 const localeStore = useLocaleStore();
 
@@ -43,6 +50,7 @@ const updateLocales = async () =>{
       },
       properties: {
         label: locale.category.name,
+        inSun: true,
         name: locale.name,
         city: locale.city
       }
@@ -52,7 +60,29 @@ const updateLocales = async () =>{
   return featureCollection;
 }
 
-onBeforeMount(() => {
+const getOutlines = async () => {
+  console.log(localeStore.locales)
+  const ids = localeStore.locales.map(locale => locale.localeId);
+
+  //check if store is working properly
+  await localeStore.getLocaleOutlineList(ids);
+
+  outlineCollection.value = {
+    type: "FeatureCollection",
+    features: localeStore.outlines
+        .filter(locale => locale.outline !== null)
+        .map(locale => ({
+          type: "Feature",
+          geometry: JSON.parse(locale.outline), //the typ will be sent in DTO
+          properties: {
+            id: locale.id
+          }
+        }))
+  };
+}
+
+
+onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
   if (!mapboxgl.supported()) {  //
@@ -61,6 +91,7 @@ onBeforeMount(() => {
   }
 
   try {
+    console.log(mapContainer.value);
     map = new mapboxgl.Map({
       container: mapContainer.value,
       style: 'mapbox://styles/mapbox/standard',
@@ -110,11 +141,16 @@ onBeforeMount(() => {
     await Promise.all([
       loadIcon(basicPin, 'basicPin'),
       loadIcon(barPin, 'barPin'),
+      loadIcon(barPinDark, 'barPinDark'),
       loadIcon(pubPin, 'pubPin'),
+      loadIcon(pubPinDark, 'pubPinDark'),
       loadIcon(cafePin, 'cafePin'),
-      loadIcon(favPin, 'favPin'),
+      loadIcon(cafePinDark,  'cafePinDark'),
+      loadIcon(starPin, 'starPin'),
+      loadIcon(starPinDark, 'starPinDark'),
       loadIcon(publicBuildingPin, 'publicBuildingPin'),
-      loadIcon(restaurantPin, 'restaurantPin')
+      loadIcon(restaurantPin, 'restaurantPin'),
+      loadIcon(restaurantPinDark, 'restaurantPinDark')
     ]);
 
 
@@ -124,16 +160,33 @@ onBeforeMount(() => {
       type: 'symbol',
       layout: {
         'icon-image': [
-            'match',
-            ['get', 'label'],
-            'pub', 'pubPin',
-            'restaurant', 'restaurantPin',
-            'cafe', 'cafePin',
-            'bar', 'barPin',
-            'food_court', 'restaurantPin',
-            'fast_food', 'restaurantPin',
-            'publicBuilding', 'publicBuildingPin',
-            'basicPin'
+          'case',
+          ['==', ['get', 'label'], 'pub'],
+          ['case', ['==', ['get', 'inSun'], true],
+            'pubPin', //if inSun true than use light Ping
+            'pubPinDark' //if false dark Pin
+          ],
+          ['==', ['get', 'label'], 'bar'],
+          ['case', ['==', ['get', 'inSun'], true],
+            'barPin',
+            'barPinDark'
+          ],
+          ['==', ['get', 'label'], 'restaurant'],
+          ['case', ['==', ['get', 'inSun'], true],
+            'restaurantPin',
+            'restaurantPinDark'
+          ],
+          ['==', ['get', 'label'], 'cafe'],
+          ['case', ['==', ['get', 'inSun'], true],
+            'cafePin',
+            'cafePinDark'
+          ],
+          ['==', ['get', 'label'], 'star'],
+          ['case', ['==', ['get', 'inSun'], true],
+            'starPin',
+            'starPinDark'
+          ],
+          'basicPin'
         ],
         'icon-size': 0.6,
         'icon-anchor': 'bottom',
@@ -144,7 +197,28 @@ onBeforeMount(() => {
       }
     });
 
-    new ShadeMap({
+    //make another get request for all polygone -> store polygone in seperate array
+
+    await getOutlines();
+
+    map.addSource('outlines', {
+      type: 'geojson',
+      data: outlineCollection.value
+    });
+
+    map.addLayer({
+      id: 'outlines-layer',
+      type: 'fill',
+      source: 'outlines',
+      paint: {
+        'fill-color': 'rgba(255,0,54,0.5)',
+        'fill-opacity': 1
+      }
+    })
+
+    //addLayer for polygone
+
+    const shadeMap = new ShadeMap({
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
       date: new Date(),
       color: '#01112f',
@@ -160,6 +234,26 @@ onBeforeMount(() => {
           map.querySourceFeatures('composite', {sourceLayer: 'building'})
               .filter(f => f.properties?.height)
     }).addTo(map)
+
+    //check if the location is in the sun or not
+    shadeMap.on('idle', async () => {
+      for (const locale of featureCollection.value.features) {
+        const [lng, lat] = locale.geometry.coordinates;
+        const point = map.project([lng, lat]);
+        const x = Math.round(point.x);
+        const y = Math.round(point.y);
+        const inTheSun = false // await shadeMap.isPositionInSun(x, y) ;
+        console.log(inTheSun);
+        //console.log(`Position ${lat},${lng} is in ${inTheSun ? 'sun' : 'shade'}`);
+
+        locale.properties.inSun = inTheSun;
+      };
+
+
+
+      map.getSource('locale-data').setData(featureCollection.value);
+    });
+
   });
 
   // Add geolocate control to the map.
@@ -182,6 +276,10 @@ onBeforeMount(() => {
 
     map.getSource('locale-data').setData(featureCollection.value) ;
 
+    await getOutlines();
+
+    map.getSource('outlines').setData(outlineCollection.value);
+
 
   });
 
@@ -198,7 +296,6 @@ onUnmounted(() => {
 <template>
   <div class="wrapper">
     <div ref="mapContainer" class="map-container" />
-    <LocaleDetails class="localeCard"/>
   </div>
 </template>
 

@@ -39,7 +39,7 @@ public class SecurtiyConfig {
             )
             //which urls are allowed -> and with what clearance
             .authorizeHttpRequests( auth -> auth
-                    .requestMatchers( "/api/auth/login", "/api/auth/register", "/api/locale" ).permitAll()
+                    .requestMatchers( "/api/auth/login", "/api/auth/register", "/api/locale", "/api/locale/outlines" ).permitAll()
                     .requestMatchers("/h2/**").permitAll()
                     .requestMatchers("/lieblingsLokale").hasAuthority("USER")
                     .requestMatchers( "/admin" ).hasAuthority( "ADMIN" )
