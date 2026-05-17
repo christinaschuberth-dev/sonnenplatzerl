@@ -22,6 +22,10 @@ const routes = [
   {
     path: '/favorites',
     component: () => import('@/views/FavoritesView.vue')
+  },
+  {
+    path: '/updateFavorites',
+    component: () => import('@/views/AddUpdateFavoritesView.vue')
   }
 ]
 

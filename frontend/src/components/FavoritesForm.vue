@@ -1,80 +1,107 @@
 <script setup>
 
-import favoritesForm from "@/components/FavoritesForm.vue";
+  import router from "@/router/index.js";
+  import {ref} from "vue";
+  import {useNewPinStore} from "@/stores/newPinStore.js";
+
+  const newPinStore = useNewPinStore();
+  const pinName = ref(newPinStore.name ?? '');
+  const pinCategory = ref(newPinStore.category ?? '');
+  const pinCoordinates = ref(newPinStore.coordinates ?? '');
+
+  function goToMapPicker() {
+    pinCoordinates.value = '';
+    newPinStore.coordinates = null;
+
+    newPinStore.name = pinName.value;
+    newPinStore.category = pinCategory.value;
+    router.push({ path: '/map', query: { picker: true } })
+  }
+
+  function useCurrentLocation() {
+    pinCoordinates.value = '';
+    newPinStore.coordinates = null;
+
+    navigator.geolocation.getCurrentPosition((position) => {
+      const { latitude, longitude } = position.coords;
+      pinCoordinates.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+      newPinStore.coordinates = pinCoordinates.value;
+    });
+  }
+
+  function submitForm() {
+    //speichern logik
+  }
 </script>
 
 <template>
-  <!--
-  <div class="container-vh-100 vw-100  d-flex flex-column align-items-center  border-dark mt-2 px-5">
+  <div class="container-vh-100 vw-100  d-flex flex-column align-items-center  border-dark mt-2 px-4">
 
-    <form class="column g-3 w-100 my-4"  @submit.prevent="favoritesForm">
+    <form class="column g-3 w-100 my-4 card form-card"  @submit.prevent="submitForm">
 
-      Pin Name--><!--
+      <!--Pin Name-->
       <div class="mb-3">
         <div class="form-floating">
           <input
               type="text"
               class="form-control"
               id="pinName"
-              placeholder="Pin Bezeichnung"
+              placeholder="Mein Pin"
+              v-model="pinName"
+              >
+              <!--
               v-model="state.username"
               :class="showError(r$.username)"
               @blur="r$.username.$touch()"
-          >
-          <label for="username">Benutzername</label>
+              -->
+
+          <label for="pinName">Pin Name</label>
         </div>
+        <!--
         <small style="color: red" v-for="error in usernameErrors" :key="error.$uid">
           {{ error }}
         </small>
+        -->
       </div>
 
-
-      <!--Email-->
+      <!--Pin Category-->
       <div class="form-floating mb-3">
         <input
-            type="email"
+            type="text"
             class="form-control"
-            id="email"
-            placeholder="Email"
-            v-model="state.email"
-            :class="showError(r$.email)"
-            @blur="r$.email.$touch()"
+            id="pinCategory"
+            placeholder="Kategorie"
+            v-model="pinCategory"
         >
-        <label for="email">Email</label>
-        <small style="color: red" v-for="error in emailErrors" :key="error.$uid">
-          {{ error }}
-        </small>
-      </div>
-
-      <!--Password-->
-      <div class="form-floating mb-3">
-        <input
-            type="password"
-            class="form-control"
-            id="password"
-            placeholder="Passwort"
-            aria-describedby="passwordHelpBlock"
-            v-model="state.password"
-            :class="showError(r$.password)"
-            @blur="r$.password.$touch()"
-        >
-
-        <label for="password">Passwort</label>
+        <label for="pinCategory">Kategorie</label>
+        <!--
         <small style="color: red" v-for="error in passwordErrors" :key="error.$uid">
           {{ error }}
         </small>
-
-
-
+        -->
       </div>
 
-      <button type="submit" class="btn btn-primary mb-3 w-100">Jetzt Registrieren</button>
+      <!--Pin-Koordinaten-->
+      <div class="mb-3">
+        <label for="pinCategory">Wo befindet sich dieser Ort?</label>
+        <button type="button" @click="goToMapPicker" class="use-map-picker-button btn btn-primary mb-3">Standort auf Karte wählen</button>
+        <button type="button" @click="useCurrentLocation" class="use-current-position-button btn btn-primary mb-3">Aktueller Standort</button>
+        <input
+            type="text"
+            class="form-control"
+            id="pinCoordinates"
+            :value="pinCoordinates"
+            disabled placeholder="Noch kein Standort gewählt"
+        />
+      </div>
+
+      <!--Submit-->
+      <button type="submit" class="btn btn-primary mb-3 w-100" :disabled="!pinCoordinates || !pinName">Speichern</button>
 
     </form>
 
 
   </div>
--->
 </template>
 
 <style scoped>
