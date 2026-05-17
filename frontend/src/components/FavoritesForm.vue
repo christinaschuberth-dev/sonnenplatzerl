@@ -33,6 +33,9 @@
     newPinStore.name = pinName.value;
     newPinStore.category = pinCategory.value;
     await newPinStore.savePin();
+    newPinStore.name = '';
+    newPinStore.category = '';
+    newPinStore.coordinates = null;
     router.push('/favorites');
   }
 </script>

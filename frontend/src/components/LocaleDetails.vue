@@ -8,6 +8,7 @@
 
   //TestLokal TODO: löschen
   const locale = {
+    localeId: '1',
     name: 'Café Hawelka',
     streetname: 'Dorotheergasse 6',
     postcode: '1010',
@@ -62,7 +63,7 @@
         </ul>
       </div>
       <GoogleMapsButton :lat="locale.lat" :lon="locale.lon" class="route-button"/>
-      <FavoriteStatusIcon></FavoriteStatusIcon>
+      <FavoriteStatusIcon :localeId="locale.localeId"></FavoriteStatusIcon>
     </div>
   </div>
 </template>

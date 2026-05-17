@@ -1,13 +1,18 @@
 <script setup>
-  let localeIsFavorite;
+import { onMounted } from 'vue'
+import { useFavoritesStore} from '@/stores/favoritesStore.js'
 
-  //TODO: mit if-statement checken ob locale als favorit von user gespeichert ist.
-  localeIsFavorite = true; //testing
+  const props = defineProps(['localeId']);
+  const favoritesStore = useFavoritesStore();
+
+  onMounted(async () => {
+    await favoritesStore.checkIfFavorite(props.localeId)
+  });
 </script>
 
 <template>
-  <img class= "favorite-status-icon" v-if="localeIsFavorite === false" src="@/assets/favoriteIcon.svg" alt="Symbol zum Favoriten Hinzufügen">
-  <img class= "favorite-status-icon" v-else-if="localeIsFavorite === true" src="@/assets/brokenHeartIcon.svg" alt="Symbol zum Favoriten entfernen">
+  <img class= "favorite-status-icon" v-if="favoritesStore.isFavorite === false" src="@/assets/favoriteIcon.svg" alt="Symbol zum Favoriten Hinzufügen">
+  <img class= "favorite-status-icon" v-else-if="favoritesStore.isFavorite === true" src="@/assets/brokenHeartIcon.svg" alt="Symbol zum Favoriten entfernen">
 </template>
 
 <style scoped>
