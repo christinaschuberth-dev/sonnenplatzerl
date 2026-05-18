@@ -1,21 +1,37 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import mapboxgl from 'mapbox-gl/dist/mapbox-gl'
+import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import LocaleDetails from "@/components/LocaleDetails.vue";
+import {useNotificationStore} from "@/stores/notificationStore.js";
 
-const mapContainer = ref(null)
-let map = null
+const notificationStore = useNotificationStore();
+const mapContainer = ref(null);
+let map = null;
+const mapFailed = ref(false);
 
 onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
-  map = new mapboxgl.Map({
-    container: mapContainer.value,
-    style: 'mapbox://styles/mapbox/standard',
-    center: [16.38, 48.22],
-    zoom: 15
-  })
+  if (!mapboxgl.supported()) {  //
+    mapFailed.value = true;
+    notificationStore.showMessage("WebGL wird vom Browser nicht unterstützt.");
+  }
+
+  try {
+    map = new mapboxgl.Map({
+      container: mapContainer.value,
+      style: 'mapbox://styles/mapbox/standard',
+      center: [16.38, 48.22],
+      zoom: 15
+    });
+  } catch (err) {
+      console.error(err);
+      mapFailed.value = true;
+      notificationStore.showMessage('Karte konnte nicht initialisiert werden. ' +
+          'Versuchen Sie, die App in einem anderen Browser zu verwenden.');
+  }
 
   map.on('load', () => {
     new ShadeMap({
@@ -35,21 +51,54 @@ onMounted(() => {
               .filter(f => f.properties?.height)
     }).addTo(map)
   })
-})
+
+  // Add geolocate control to the map.
+  const geolocate = new mapboxgl.GeolocateControl({
+    positionOptions: {
+      enableHighAccuracy: true
+    },
+    // When active, map will receive updates to the device's location as it changes.
+    trackUserLocation: true,
+    // Arrow next to the location dot to indicate which direction the device is heading.
+    showUserHeading: true
+  })
+  map.addControl(geolocate);
+
+});
 
 onUnmounted(() => {
   map?.remove()
   map = null
-})
+});
+
+
 </script>
 
 <template>
-  <div ref="mapContainer" class="map-container" />
+  <div class="wrapper">
+    <div ref="mapContainer" class="map-container" />
+    <LocaleDetails class="localeCard"/>
+  </div>
 </template>
 
 <style scoped>
 .map-container {
   width: 100%;
+  height: 100%;
+}
+
+.wrapper {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  width: 100%;
   height: 100vh;
+}
+
+.localeCard {
+  position: absolute;
+  bottom: 0;
+  margin-bottom: 3vh;
+  z-index: 1;
 }
 </style>

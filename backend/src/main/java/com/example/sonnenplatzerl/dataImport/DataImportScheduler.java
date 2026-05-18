@@ -19,9 +19,22 @@ public class DataImportScheduler {
     }
 
     @Scheduled(cron = "0 0 4 L * ?")
-            //(fixedRate = 300000)  //zum testen alle 5 Minuten TODO enfernen
+            //(fixedRate = 300000)  //zum testen alle 5 Minuten
     public void importData() {
-        JsonNode response = overpassService.fetchLocales();
-        localeImportService.processAndSaveLocales(response);
+        int counter = 0;
+        boolean successful = false;
+        do {
+            counter++;
+            try{
+                JsonNode response = overpassService.fetchLocales();
+                if(response != null){
+                    successful = true;
+                    localeImportService.processAndSaveLocales(response);
+
+                }
+            }catch (Exception e) {
+                System.out.println("Versuch " + counter + " fehlgeschlagen: " + e.getMessage());
+            }
+        } while (!successful && counter<3);
     }
 }

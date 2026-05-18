@@ -3,10 +3,9 @@
 
 body, #app {
     min-height: 100vh;
-    font-family: Hind, sans-serif;
+    font-family: Montserrat, sans-serif;
     font-size: 1rem;
     line-height: 1.4rem;
-    background-color: #ffdeb0;
 
 }
 
@@ -15,7 +14,7 @@ body, #app {
 }
 
 h1 {
-    font-family: 'Archivo Black';
+
     font-size: 5rem;
     line-height: 3.5rem;
     background-color: rgba(255, 255, 255, 0);
@@ -23,14 +22,14 @@ h1 {
 }
 
 h2{
-    font-family: 'Archivo Black';
+
     font-size:2.5rem;
     line-height: 3rem;
     background-color: rgba(255, 255, 255, 0);
 }
 
 h3{
-    font-family: 'Archivo Black';
+
     font-size:1.5rem;
 
     background-color: rgba(255, 255, 255, 0);
@@ -40,7 +39,7 @@ h3{
 }
 
 h4{
-    font-family: 'Archivo Black';
+
     font-size:1rem;
     line-height: 1.2rem;
     background-color: rgba(255, 255, 255, 0);
@@ -50,9 +49,28 @@ h4{
     background-color: #FF6D00;
     border: none;
     cursor: pointer;
-
 }
 
 
+/*Cards*/
 
+.card{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #F3F3F3;
+    margin: 1rem;
+    border-radius: 10px;
+}
+
+.card-element{
+    background-color: white;
+    width: 100%;
+    margin: 1rem;
+    border-radius: 10px;
+}
+
+.route-button{
+    background-color: #515151;
+}
 

@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import {useUserStore} from "@/stores/user.js";
-
+import HomeView from '@/views/HomeView.vue';
 
 const routes = [
   {
@@ -22,13 +21,14 @@ const routes = [
     component: () => import('@/views/RegisterAcceptedView.vue')
   },
   {
-    path: '/lieblingsLokale',
+    path: '/favorites',
     name: 'lieblingsLokale',
-    component: () => import('@/views/FavView.vue'),
+    component: () => import('@/views/FavoritesView.vue'),
     meta: {
       requiresAuth: true
     }
-  }
+  },
+
 ]
 
 const router = createRouter({

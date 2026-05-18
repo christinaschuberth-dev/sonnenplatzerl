@@ -60,6 +60,15 @@ public class User implements UserDetails {
   @Override
   public boolean isCredentialsNonExpired() { return true; }
 
+  @OneToMany(mappedBy = "user")
+  private List<PersonalPin> personalPins;
+
+  @ManyToMany
+  @JoinTable(name = "fav_locale",
+          joinColumns = @JoinColumn(name = "user_id"),
+          inverseJoinColumns = @JoinColumn(name = "locale_id"))
+  private List<Locale> favLocales;
+
   public User(String username, String email, String password, Role role, boolean isExpired, boolean isEnabled, boolean isNotLocked){
     this.username = username;
     this.email = email;
