@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, onBeforeMount } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
@@ -21,7 +21,10 @@ import cafePinDark from "@/assets/icons/cafePinDark.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
 import LocaleDetails from "@/components/LocaleDetails.vue";
 import * as shadeMap from "vue-router/dist/index-BzEKChPW.d.ts";
+import { useRoute, useRouter } from 'vue-router'
+import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
 
+const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
 const mapContainer = ref(null);
 let map = null;
@@ -29,6 +32,13 @@ const featureCollection = ref();
 const outlineCollection = ref();
 const mapFailed = ref(false);
 const localeStore = useLocaleStore();
+
+const route = useRoute();
+const router = useRouter();
+
+const isPicker = computed(() => route.query.picker === 'true');
+const isOutdoorPicker = computed(() => route.query.mode === 'outdoor');
+
 
 
 const updateLocales = async () =>{
@@ -52,7 +62,8 @@ const updateLocales = async () =>{
         label: locale.category.name,
         inSun: true,
         name: locale.name,
-        city: locale.city
+        city: locale.city,
+        localeId: locale.localeId
       }
     }))
   };
@@ -125,7 +136,7 @@ onMounted(() => {
     const loadIcon = (url, name) => new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        // Sobald das Bild geladen ist, wird es Mapbox übergeben
+        //as soon as image is loaded, add to Mapbox
         if (!map.hasImage(name)) {
           map.addImage(name, img);
         }
@@ -198,7 +209,6 @@ onMounted(() => {
     });
 
     //make another get request for all polygone -> store polygone in seperate array
-
     await getOutlines();
 
     map.addSource('outlines', {
@@ -247,7 +257,7 @@ onMounted(() => {
         //console.log(`Position ${lat},${lng} is in ${inTheSun ? 'sun' : 'shade'}`);
 
         locale.properties.inSun = inTheSun;
-      };
+      }
 
 
 
@@ -269,6 +279,11 @@ onMounted(() => {
 
   map.addControl(geolocate);
 
+  map.on('click', 'locales', (e) => {
+    const feature = e.features[0]
+    console.log('HIER SIND DIE PROPERTIES:', feature.properties) // schauen was drin ist
+  })
+
   //By every movement of the map do this
   map.on('moveend', async () =>{
 
@@ -285,9 +300,66 @@ onMounted(() => {
 
 });
 
+//Add Layer to draw outdoor Area to the map.
+function confirmCoordinate() {  //for user draws OutDoorArea
+  const center = map.getCenter();
+  outdoorAreaStore.addCoordinate(center.lat, center.lng);
+  updatePickerLine();
+}
+
+function removeCoordinate() {   //for user draws OutDoorArea
+  outdoorAreaStore.removeLastCoordinate();
+  updatePickerLine();
+}
+
+function finish() {   //for user draws OutDoorArea
+  const coords = outdoorAreaStore.coordinates;
+  if (coords[0].lat !== coords[coords.length - 1].lat) {
+    outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng)
+  }
+  // TODO: ans Backend schicken
+  router.push('/');
+}
+function updatePickerLine() {
+  // Mapbox expects [lng, lat] -> change data format from Store
+  const coords = outdoorAreaStore.coordinates.map(c => [c.lng, c.lat]);
+
+  //build GeoJSON Object from coordinates
+  const geojson = {
+    type: 'Feature',
+    geometry: {
+      type: 'LineString',  // line between several dots
+      coordinates: coords
+    }
+  }
+
+  if (map.getSource('picker-line')) {
+    //if source exists -> update data
+    map.getSource('picker-line').setData(geojson);
+  } else {
+    //if source doesn't exist -> new data
+    map.addSource('picker-line', {
+      type: 'geojson',
+      data: geojson
+    })
+    // add layer to source for drawing
+    map.addLayer({
+      id: 'picker-line-layer',
+      type: 'line',
+      source: 'picker-line',
+      paint: {
+        'line-color': '#FF6D00',
+        'line-width': 2
+      }
+    });
+  }
+}
+
+
+
 onUnmounted(() => {
-  map?.remove()
-  map = null
+  map?.remove();
+  map = null;
 });
 
 
@@ -296,7 +368,30 @@ onUnmounted(() => {
 <template>
   <div class="wrapper">
     <div ref="mapContainer" class="map-container" />
+
+    <!-- Pin -->
+    <div v-if="isPicker" class="pin">📍</div>
+
+    <!-- Outdoor Picker Buttons -->
+    <div v-if="isOutdoorPicker" class="picker-buttons">
+      <button class="btn btn-primary w-100 mb-2" @click="confirmCoordinate">
+        Koordinate bestätigen
+      </button>
+      <button
+          class="btn btn-secondary w-100 mb-2"
+          :disabled="outdoorAreaStore.coordinates.length === 0"
+          @click="removeCoordinate">
+        Letzte Koordinate löschen
+      </button>
+      <button
+          class="btn btn-success w-100"
+          :disabled="outdoorAreaStore.coordinates.length < 3"
+          @click="finish">
+          Fertig
+      </button>
+    </div>
   </div>
+  <LocaleDetails v-if="!isPicker" class="locale-card"/>
 </template>
 
 <style scoped>
@@ -313,10 +408,28 @@ onUnmounted(() => {
   height: 100vh;
 }
 
-.localeCard {
+.locale-card {
   position: absolute;
   bottom: 0;
   margin-bottom: 3vh;
+  z-index: 1;
+}
+
+.pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  font-size: 2rem;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.picker-buttons {
+  position: absolute;
+  bottom: 20px;
+  left: 10px;
+  right: 10px;
   z-index: 1;
 }
 </style>

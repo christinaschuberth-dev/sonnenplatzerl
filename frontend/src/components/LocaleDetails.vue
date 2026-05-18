@@ -2,6 +2,7 @@
   import GoogleMapsButton from "@/components/GoogleMapsButton.vue";
   import SunStatusIcon from "@/components/SunStatusIcon.vue";
   import {useWeatherStore} from "@/stores/weatherStore.js";
+  import AddOutsideAreaButton from "@/components/AddOutsideAreaButton.vue";
 
   const weatherStore = useWeatherStore()
 
@@ -69,6 +70,7 @@
       <GoogleMapsButton :lat="locale.lat" :lon="locale.lon" class="directions-button"/>
       <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
       <button type="button" class="btn btn-primary mb-3">Zu Favoriten hinzufügen</button> <!--TODO: Funktionalität-->
+      <AddOutsideAreaButton/>
     </div>
   </div>
 </template>
