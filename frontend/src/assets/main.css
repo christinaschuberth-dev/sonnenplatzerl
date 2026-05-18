@@ -6,7 +6,7 @@ body, #app {
     font-family: Montserrat, sans-serif;
     font-size: 1rem;
     line-height: 1.4rem;
-    background-color: #ffdeb0;
+    background-color: #fbfafa;
 
 }
 
@@ -42,7 +42,7 @@ h4{
 }
 
 .btn{
-    background-color: #FF6D00;
+    background-color: #515151;
     border: none;
     cursor: pointer;
     border-radius: 17px;
