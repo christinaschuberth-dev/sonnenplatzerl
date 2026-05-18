@@ -85,7 +85,7 @@ const getOutlines = async () => {
 onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
-  if (!mapboxgl.supported()) {  //
+  if (!mapboxgl.supported()) {
     mapFailed.value = true;
     notificationStore.showMessage("WebGL wird vom Browser nicht unterstützt.");
   }
@@ -242,7 +242,7 @@ onMounted(() => {
         const point = map.project([lng, lat]);
         const x = Math.round(point.x);
         const y = Math.round(point.y);
-        const inTheSun = false // await shadeMap.isPositionInSun(x, y) ;
+        const inTheSun = await shadeMap.isPositionInSun(x, y) ;
         console.log(inTheSun);
         //console.log(`Position ${lat},${lng} is in ${inTheSun ? 'sun' : 'shade'}`);
 
