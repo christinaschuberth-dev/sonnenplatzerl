@@ -4,6 +4,7 @@ import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
+import LocaleDetails from "@/components/LocaleDetails.vue";
 import {useNotificationStore} from "@/stores/notificationStore.js";
 
 
@@ -102,7 +103,6 @@ onMounted(() => {
   }
 
   try {
-    console.log(mapContainer.value);
     map = new mapboxgl.Map({
       container: mapContainer.value,
       style: 'mapbox://styles/mapbox/standard',
@@ -236,12 +236,12 @@ onMounted(() => {
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
-        getSourceUrl: ({x, y, z}) =>
+        getSourceUrl: ({ x, y, z }) =>
             `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-        getElevation: ({r, g, b}) => (r * 256 + g + b / 256) - 32768
+        getElevation: ({ r, g, b }) => (r * 256 + g + b / 256) - 32768
       },
       getFeatures: () =>
-          map.querySourceFeatures('composite', {sourceLayer: 'building'})
+          map.querySourceFeatures('composite', { sourceLayer: 'building' })
               .filter(f => f.properties?.height)
     }).addTo(map)
 
@@ -366,6 +366,10 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <div class="wrapper">
+    <div ref="mapContainer" class="map-container" />
+    <LocaleDetails class="localeCard"/>
+  </div>
   <div class="wrapper">
     <div ref="mapContainer" class="map-container" />
 
