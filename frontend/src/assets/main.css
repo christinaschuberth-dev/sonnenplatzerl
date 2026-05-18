@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Hind:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 
 
 body, #app {
@@ -6,6 +6,7 @@ body, #app {
     font-family: Montserrat, sans-serif;
     font-size: 1rem;
     line-height: 1.4rem;
+    background-color: #fbfafa;
 
 }
 
@@ -14,7 +15,6 @@ body, #app {
 }
 
 h1 {
-
     font-size: 5rem;
     line-height: 3.5rem;
     background-color: rgba(255, 255, 255, 0);
@@ -22,16 +22,13 @@ h1 {
 }
 
 h2{
-
     font-size:2.5rem;
     line-height: 3rem;
     background-color: rgba(255, 255, 255, 0);
 }
 
 h3{
-
     font-size:1.5rem;
-
     background-color: rgba(255, 255, 255, 0);
     color: #FF6D00;
     line-height: 1.8rem;
@@ -39,16 +36,16 @@ h3{
 }
 
 h4{
-
     font-size:1rem;
     line-height: 1.2rem;
     background-color: rgba(255, 255, 255, 0);
 }
 
 .btn{
-    background-color: #FF6D00;
+    background-color: #515151;
     border: none;
     cursor: pointer;
+    border-radius: 17px;
 }
 
 
@@ -60,17 +57,29 @@ h4{
     align-items: center;
     background-color: #F3F3F3;
     margin: 1rem;
-    border-radius: 10px;
+
+    border-radius: 17px;
+    border: none;
+}
+
+.card-body{
+    padding: 1rem;
 }
 
 .card-element{
+    position: relative;
     background-color: white;
     width: 100%;
-    margin: 1rem;
-    border-radius: 10px;
+    margin: 0.5rem;
+    border-radius: 17px;
+}
+
+.form-card {
+    padding: 1rem;
 }
 
 .route-button{
     background-color: #515151;
+    width: 100%;
 }
 

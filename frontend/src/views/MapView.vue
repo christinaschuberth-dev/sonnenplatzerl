@@ -4,8 +4,11 @@ import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
-import LocaleDetails from "@/components/LocaleDetails.vue";
+
 import {useNotificationStore} from "@/stores/notificationStore.js";
+import {useNewPinStore} from "@/stores/newPinStore.js";
+
+
 
 
 import basicPin from "@/assets/icons/basicPin.png";
@@ -27,10 +30,9 @@ import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
 
 const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
+const newPinStore = useNewPinStore();
 const mapContainer = ref(null);
 let map = null;
-const featureCollection = ref();
-const outlineCollection = ref();
 const mapFailed = ref(false);
 const localeStore = useLocaleStore();
 
@@ -94,6 +96,15 @@ const getOutlines = async () => {
 }
 
 
+//Choose Location
+
+function confirmLocation(){
+  const center = map.getCenter();
+  newPinStore.coordinates = `${center.lat.toFixed(5)}, ${center.lng.toFixed(5)}`;
+  router.push('/updateFavorites');
+}
+
+//Load maps
 onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
@@ -300,63 +311,6 @@ onMounted(() => {
 
 });
 
-//Add Layer to draw outdoor Area to the map.
-function confirmCoordinate() {  //for user draws OutDoorArea
-  const center = map.getCenter();
-  outdoorAreaStore.addCoordinate(center.lat, center.lng);
-  updatePickerLine();
-}
-
-function removeCoordinate() {   //for user draws OutDoorArea
-  outdoorAreaStore.removeLastCoordinate();
-  updatePickerLine();
-}
-
-function finish() {   //for user draws OutDoorArea
-  const coords = outdoorAreaStore.coordinates;
-  if (coords[0].lat !== coords[coords.length - 1].lat) {
-    outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng)
-  }
-  // TODO: ans Backend schicken
-  router.push('/');
-}
-function updatePickerLine() {
-  // Mapbox expects [lng, lat] -> change data format from Store
-  const coords = outdoorAreaStore.coordinates.map(c => [c.lng, c.lat]);
-
-  //build GeoJSON Object from coordinates
-  const geojson = {
-    type: 'Feature',
-    geometry: {
-      type: 'LineString',  // line between several dots
-      coordinates: coords
-    }
-  }
-
-  if (map.getSource('picker-line')) {
-    //if source exists -> update data
-    map.getSource('picker-line').setData(geojson);
-  } else {
-    //if source doesn't exist -> new data
-    map.addSource('picker-line', {
-      type: 'geojson',
-      data: geojson
-    })
-    // add layer to source for drawing
-    map.addLayer({
-      id: 'picker-line-layer',
-      type: 'line',
-      source: 'picker-line',
-      paint: {
-        'line-color': '#FF6D00',
-        'line-width': 2
-      }
-    });
-  }
-}
-
-
-
 onUnmounted(() => {
   map?.remove();
   map = null;
@@ -369,6 +323,19 @@ onUnmounted(() => {
   <div class="wrapper">
     <div ref="mapContainer" class="map-container" />
     <LocaleDetails class="localeCard"/>
+  </div>
+
+  <!--Choose Location-->
+  <div v-if="isPicker" class="pin">📍</div>
+  <div v-if="isPicker" class="confirm-btn">
+    <button class="btn btn-primary w-100" @click="confirmLocation">
+      Standort bestätigen
+    </button>
+  </div>
+  <div v-if="isPicker" class="confirm-btn">
+    <button class="btn btn-primary w-100" @click="confirmLocation">
+      Standort bestätigen
+    </button>
   </div>
   <div class="wrapper">
     <div ref="mapContainer" class="map-container" />
