@@ -26,12 +26,12 @@
 <template>
   <div class="card-element" style="width: 16rem;">
     <div class="card-body">
-      <h5 class="card-title">Restaurantname</h5>
-      <FavoriteStatusIcon></FavoriteStatusIcon>
+      <h5 class="card-title">{{ item.name }}</h5>
+      <FavoriteStatusIcon :localeId="item.localeId"></FavoriteStatusIcon>
       <p class="card-text">
         <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
-        Restaurantaddresse</p>
-      <GoogleMapsButton :lat="locale.lat" :lon="locale.lon" class="route-button"/>
+        {{ item.streetname !== 'null' ? item.streetname + ', ' : '' }}{{ item.postcode !== 'null' ? item.postcode + ' ' : '' }}{{ 'Wien' }} </p>
+      <GoogleMapsButton :lat="item.location.lat" :lon="item.location.lng" class="route-button"/>
     </div>
   </div>
 </template>

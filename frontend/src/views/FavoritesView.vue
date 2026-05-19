@@ -1,17 +1,22 @@
 <script setup>
 
   import FavoritesCard from "@/components/FavoritesCard.vue";
+  import {useFavoritesStore} from "@/stores/favoritesStore.js";
+  import {onMounted} from "vue";
+
+  const favoritesStore = useFavoritesStore();
+
+  onMounted(async () => {
+    await favoritesStore.getFavorites();
+  })
 
 
 </script>
 
 <template>
   <div>
-    <FavoritesCard category="Eigene Pins"></FavoritesCard>
-    <FavoritesCard category="Cafés"></FavoritesCard>
-    <FavoritesCard category="Bars"></FavoritesCard>
-    <FavoritesCard category="Pubs"></FavoritesCard>
-    <FavoritesCard category="Restaurants"></FavoritesCard>
+    <FavoritesCard category="Eigene Pins" :items="[]" /> <!-- TODO: eigene Pins -->
+    <FavoritesCard category="Lokale" :items="favoritesStore.favorites" />
   </div>
 </template>
 

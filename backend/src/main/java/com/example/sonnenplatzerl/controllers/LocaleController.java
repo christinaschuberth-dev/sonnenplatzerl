@@ -35,4 +35,10 @@ public class LocaleController {
   public ResponseEntity<List<LocaleOutlineDTO>> getLocaleOutlineList(@RequestParam List<Integer> idList){ //locale ids // either one or all ids
     return new ResponseEntity<>(localeService.getLocaleOutlineList(idList), HttpStatus.OK);
   }
+
+  @PutMapping("/{localeId}/outline")
+  public ResponseEntity<Void> updateOutline(@PathVariable int localeId, @RequestBody String outlineGeoJson) {
+    localeService.updateOutline(localeId, outlineGeoJson);
+    return new ResponseEntity<>(HttpStatus.OK);
+  }
 }

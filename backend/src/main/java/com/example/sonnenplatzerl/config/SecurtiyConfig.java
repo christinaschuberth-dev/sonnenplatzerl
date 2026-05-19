@@ -41,7 +41,7 @@ public class SecurtiyConfig {
             .authorizeHttpRequests( auth -> auth
                     .requestMatchers( "/api/auth/login", "/api/auth/register", "/api/locale", "/api/locale/outlines" ).permitAll()
                     .requestMatchers("/h2/**").permitAll()
-                    .requestMatchers("/lieblingsLokale").hasAuthority("USER")
+                    .requestMatchers("/lieblingsLokale", "/updateLieblingsLokale").hasAuthority("USER")
                     .requestMatchers( "/admin" ).hasAuthority( "ADMIN" )
                     .anyRequest().authenticated() )
             .sessionManagement( s -> s.sessionCreationPolicy( SessionCreationPolicy.STATELESS ) )

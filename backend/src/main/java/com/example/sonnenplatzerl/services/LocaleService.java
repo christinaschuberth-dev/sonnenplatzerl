@@ -51,4 +51,11 @@ public class LocaleService {
             .toList(); //give back DTOList with geoJSON format
   };
 
+
+  public void updateOutline(int localeId, String outlineGeoJson) {
+    Locale locale = localeRepository.findById(localeId).orElseThrow();
+    // GeoJSON String in Geometry umwandeln TODO: Hilfe, Pauline?
+    // outline setzen und speichern
+    localeRepository.save(locale);
+  }
 }

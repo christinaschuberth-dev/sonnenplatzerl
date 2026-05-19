@@ -31,6 +31,7 @@ const routes = [
   },
     {
     path: '/updateFavorites',
+    name: 'updateLieblingsLokale',
     component: () => import('@/views/AddUpdateFavoritesView.vue')
     }
 ]

@@ -1,5 +1,6 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
+import axios from 'axios'
 
 import App from './App.vue';
 import router from './router';
@@ -17,3 +18,13 @@ userStore.jwt = jwt;
 app.use(router)
 
 app.mount('#app')
+
+
+//axios interceptor makes sure that jwt is included in the header in each axios request;
+axios.interceptors.request.use(config => {
+    const jwt = localStorage.getItem('jwt')
+    if (jwt) {
+        config.headers.Authorization = `Bearer ${jwt}`
+    }
+    return config
+})

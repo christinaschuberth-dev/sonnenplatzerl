@@ -6,8 +6,10 @@ export const useLocaleStore = defineStore('locales', {
   state: () => ({
     locales: [],
     outlines: [],
-    error: null
+    error: null,
+    selectedLocale: null
   }),
+
   actions: {
     handleError(err) {
       if (err.response) {
@@ -40,6 +42,9 @@ export const useLocaleStore = defineStore('locales', {
       } catch (err) {
         this.handleError(err);
       }
+    },
+    setSelectedLocale(locale) {
+      this.selectedLocale = locale;
     }
   }
 })

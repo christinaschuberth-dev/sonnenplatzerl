@@ -1,79 +1,70 @@
 <script setup>
   import GoogleMapsButton from "@/components/GoogleMapsButton.vue";
   import SunStatusIcon from "@/components/SunStatusIcon.vue";
-  import {useWeatherStore} from "@/stores/weatherStore.js";
+  import { useWeatherStore } from "@/stores/weatherStore.js";
+  import { useLocaleStore } from '@/stores/locale.js'
   import AddOutsideAreaButton from "@/components/AddOutsideAreaButton.vue";
   import FavoriteStatusIcon from "@/components/FavoriteStatusIcon.vue";
+  import {computed} from "vue";
 
-  const weatherStore = useWeatherStore()
+  const weatherStore = useWeatherStore();
+  const localeStore = useLocaleStore();
 
-  //TestLokal TODO: löschen
-  const locale = {
-    localeId: '1',
-    name: 'Café Hawelka',
-    streetname: 'Dorotheergasse 6',
-    postcode: '1010',
-    city: 'Wien',
-    cuisine: 'Österreichisch',
-    wheelchair: true,
-    outdoorSeating: true,
-    email: 'office@hawelka.at',
-    websiteLink: 'https://hawelka.at',
-    lat: '48.2087250100687',
-    lon: '16.369876827647925',
-    categoryName: 'Café'
+  const locale = computed(() => localeStore.selectedLocale)
+
+  function notNull(value) {
+    return value && value !== 'null' && value !== 'undefined'
   }
-
 </script>
 
 <template>
-  <div class="card">
-    <div class="card-body">
-      <h5 :class="card-title">{{ locale.name }}</h5>
-      <p>
-        <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
-        {{ locale.categoryName }}
-      </p>
-      <p class="locale-data">
-        {{ locale.streetname }}
-        ,
-        {{ locale.postcode }}
-        {{ locale.city }}
-      </p>
-      <div class="locale-data-box">
-        <ul class="list-inline">
-          <li class="list-inline-item" v-if="locale.outdoorSeating">
-            Außenbereich
-          </li>
-          <li class="list-inline-item" v-if="locale.cuisine">
-            {{ locale.cuisine }}
-          </li>
-          <li class="list-inline-item" v-if="locale.wheelchair">
-            Barrierefrei
-          </li>
-        </ul>
+  <div class="locale-details-wrapper">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">{{ locale.name }}</h5>
+        <p>
+          <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
+          {{ locale.categoryName }}
+        </p>
+        <p class="locale-data">   <!--TODO: BORIS, HILFE!!!!-->
+          <span v-if="notNull(locale.streetname)">{{ locale.streetname }}, </span>
+          <span v-if="notNull(locale.postcode)">{{ locale.postcode }} </span>
+          <span v-if="notNull(locale.city)">{{ locale.city }}</span>
+        </p>
+        <div class="locale-data-box">
+          <ul class="list-inline">
+            <li class="list-inline-item" v-if="locale.outdoorSeating">
+              Außenbereich
+            </li>
+            <li class="list-inline-item" v-if="locale.cuisine">
+              {{ locale.cuisine }}
+            </li>
+            <li class="list-inline-item" v-if="locale.wheelchair">
+              Barrierefrei
+            </li>
+          </ul>
+        </div>
+        <div>
+          <ul>
+            <li class="list-link-item" v-if="locale.websiteLink">
+              <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 -960 960 960" width="15px" fill="black">
+                <path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM440-162v-78q-33 0-56.5-23.5T360-320v-40L168-552q-3 18-5.5 36t-2.5 36q0 121 79.5 212T440-162Zm276-102q41-45 62.5-100.5T800-480q0-98-54.5-179T600-776v16q0 33-23.5 56.5T520-680h-80v80q0 17-11.5 28.5T400-560h-80v80h240q17 0 28.5 11.5T600-440v120h40q26 0 47 15.5t29 40.5Z"/>
+              </svg>
+              <a :href="locale.websiteLink" target="_blank">zur Website</a>
+            </li>
+          </ul>
+        </div>
+        <GoogleMapsButton :lat="locale.lat" :lon="locale.lon" class="route-button"/>
+        <AddOutsideAreaButton />
+        <FavoriteStatusIcon :localeId="locale.localeId"></FavoriteStatusIcon>
       </div>
-      <div>
-        <ul>
-          <li class="list-link-item" v-if="locale.websiteLink">
-            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 -960 960 960" width="15px" fill="black">
-              <path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM440-162v-78q-33 0-56.5-23.5T360-320v-40L168-552q-3 18-5.5 36t-2.5 36q0 121 79.5 212T440-162Zm276-102q41-45 62.5-100.5T800-480q0-98-54.5-179T600-776v16q0 33-23.5 56.5T520-680h-80v80q0 17-11.5 28.5T400-560h-80v80h240q17 0 28.5 11.5T600-440v120h40q26 0 47 15.5t29 40.5Z"/>
-            </svg>
-            <a :href="locale.websiteLink" target="_blank">zur Website</a>
-          </li>
-        </ul>
-      </div>
-      <GoogleMapsButton :lat="locale.lat" :lon="locale.lon" class="route-button"/>
-      <FavoriteStatusIcon :localeId="locale.localeId"></FavoriteStatusIcon>
     </div>
   </div>
 </template>
 
 <style scoped>
 
-.card-body {
-  position: relative;
-}
+
 
 ul {
   padding-left: 0;
@@ -106,5 +97,9 @@ li, li a, .locale-data, .locale-data-box .list-inline-item{
 
 a:hover {
   color: #FF6D00;
+}
+
+.locale-details-wrapper {
+  width: 100%;
 }
 </style>

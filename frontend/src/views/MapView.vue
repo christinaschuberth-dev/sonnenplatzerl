@@ -8,9 +8,6 @@ import {useLocaleStore} from "@/stores/locale.js";
 import {useNotificationStore} from "@/stores/notificationStore.js";
 import {useNewPinStore} from "@/stores/newPinStore.js";
 
-
-
-
 import basicPin from "@/assets/icons/basicPin.png";
 import pubPin from "@/assets/icons/pubPinSun.png";
 import barPin from "@/assets/icons/barPinSun.png";
@@ -24,7 +21,6 @@ import barPinDark from "@/assets/icons/barPinDark.png";
 import cafePinDark from "@/assets/icons/cafePinDark.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
 import LocaleDetails from "@/components/LocaleDetails.vue";
-import * as shadeMap from "vue-router/dist/index-BzEKChPW.d.ts";
 import { useRoute, useRouter } from 'vue-router'
 import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
 
@@ -38,9 +34,11 @@ const localeStore = useLocaleStore();
 
 const route = useRoute();
 const router = useRouter();
-
+const featureCollection = ref();
+const outlineCollection = ref();
 const isPicker = computed(() => route.query.picker === 'true');
 const isOutdoorPicker = computed(() => route.query.mode === 'outdoor');
+const showLocaleDetails = ref(false)
 
 
 
@@ -102,6 +100,48 @@ function confirmLocation(){
   const center = map.getCenter();
   newPinStore.coordinates = `${center.lat.toFixed(5)}, ${center.lng.toFixed(5)}`;
   router.push('/updateFavorites');
+}
+
+
+//Functions for adding outdoor area
+
+function confirmCoordinate() {
+  const center = map.getCenter()
+  outdoorAreaStore.addCoordinate(center.lat, center.lng)
+  updatePickerLine()
+}
+
+function removeCoordinate() {
+  outdoorAreaStore.removeLastCoordinate()
+  updatePickerLine()
+}
+
+async function finish() {
+  const coords = outdoorAreaStore.coordinates
+  if (coords[0].lat !== coords[coords.length - 1].lat) {
+    outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng)
+  }
+  await outdoorAreaStore.saveOutdoorArea()
+  router.push('/')
+}
+
+function updatePickerLine() {
+  const coords = outdoorAreaStore.coordinates.map(c => [c.lng, c.lat])
+  const geojson = {
+    type: 'Feature',
+    geometry: { type: 'LineString', coordinates: coords }
+  }
+  if (map.getSource('picker-line')) {
+    map.getSource('picker-line').setData(geojson)
+  } else {
+    map.addSource('picker-line', { type: 'geojson', data: geojson })
+    map.addLayer({
+      id: 'picker-line-layer',
+      type: 'line',
+      source: 'picker-line',
+      paint: { 'line-color': '#FF6D00', 'line-width': 2 }
+    })
+  }
 }
 
 //Load maps
@@ -285,15 +325,33 @@ onMounted(() => {
       // When active, map will receive updates to the device's location as it changes.
       trackUserLocation: true,
       // Arrow next to the location dot to indicate which direction the device is heading.
-      showUserHeading: true
+      showUserHeading: true //TODO: Does this work??
   });
 
   map.addControl(geolocate);
 
+  //show LocaleDetails when clicking on locale symbol on map
+  let clickedOnLocale = false;
+
   map.on('click', 'locales', (e) => {
-    const feature = e.features[0]
-    console.log('HIER SIND DIE PROPERTIES:', feature.properties) // schauen was drin ist
+    clickedOnLocale = true;
+    const localeId = e.features[0].properties.localeId;
+    const locale = localeStore.locales.find(l => l.localeId === localeId);
+    localeStore.setSelectedLocale(locale);
+    showLocaleDetails.value = true;
+    console.log(locale.category.name)
+    console.log('streetname:', locale.streetname, typeof locale.streetname)
+    console.log('streetname:', JSON.stringify(locale.streetname))
   })
+
+  //hide localeDetails when clicking on any other part of the map
+  map.on('click', (e) => {
+  if (clickedOnLocale) {
+    clickedOnLocale = false;
+    return;
+  }
+  showLocaleDetails.value = false
+})
 
   //By every movement of the map do this
   map.on('moveend', async () =>{
@@ -322,26 +380,16 @@ onUnmounted(() => {
 <template>
   <div class="wrapper">
     <div ref="mapContainer" class="map-container" />
-    <LocaleDetails class="localeCard"/>
-  </div>
 
-  <!--Choose Location-->
-  <div v-if="isPicker" class="pin">📍</div>
-  <div v-if="isPicker" class="confirm-btn">
-    <button class="btn btn-primary w-100" @click="confirmLocation">
-      Standort bestätigen
-    </button>
-  </div>
-  <div v-if="isPicker" class="confirm-btn">
-    <button class="btn btn-primary w-100" @click="confirmLocation">
-      Standort bestätigen
-    </button>
-  </div>
-  <div class="wrapper">
-    <div ref="mapContainer" class="map-container" />
-
-    <!-- Pin -->
+    <!-- Pin for both Picker Modi -->
     <div v-if="isPicker" class="pin">📍</div>
+
+    <!-- Normal Picker Button (for user Pins) -->
+    <div v-if="isPicker && !isOutdoorPicker" class="confirm-btn">
+      <button class="btn btn-primary w-100" @click="confirmLocation">
+        Standort bestätigen
+      </button>
+    </div>
 
     <!-- Outdoor Picker Buttons -->
     <div v-if="isOutdoorPicker" class="picker-buttons">
@@ -361,46 +409,60 @@ onUnmounted(() => {
           Fertig
       </button>
     </div>
+
+  <LocaleDetails v-if="showLocaleDetails" class="locale-card"/>
   </div>
-  <LocaleDetails v-if="!isPicker" class="locale-card"/>
 </template>
 
 <style scoped>
-.map-container {
-  width: 100%;
-  height: 100%;
-}
+  .map-container {
+    width: 100%;
+    height: 100%;
+  }
 
-.wrapper {
-  display: flex;
-  justify-content: center;
-  position: relative;
-  width: 100%;
-  height: 100vh;
-}
+  .wrapper {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+  }
 
-.locale-card {
-  position: absolute;
-  bottom: 0;
-  margin-bottom: 3vh;
-  z-index: 1;
-}
+  .locale-card {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+  }
 
-.pin {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -100%);
-  font-size: 2rem;
-  z-index: 1;
-  pointer-events: none;
-}
+  .locale-card.visible {
+    transform: translateY(0);
+  }
 
-.picker-buttons {
-  position: absolute;
-  bottom: 20px;
-  left: 10px;
-  right: 10px;
-  z-index: 1;
-}
+  .pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    font-size: 2rem;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .picker-buttons {
+    position: absolute;
+    bottom: 20px;
+    left: 10px;
+    right: 10px;
+    z-index: 1;
+  }
+
+  .confirm-btn {
+    position: absolute;
+    bottom: 20px;
+    left: 10px;
+    right: 10px;
+    z-index: 1;
+  }
 </style>

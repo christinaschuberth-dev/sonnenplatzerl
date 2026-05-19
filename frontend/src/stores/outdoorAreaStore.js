@@ -1,4 +1,7 @@
 import { defineStore } from 'pinia'
+import axios from "axios";
+
+const SERVER_OUTDOOR = '/api/locale/outdoor';
 
 export const useOutdoorAreaStore = defineStore('outdoorArea', {
     state: () => ({
@@ -15,6 +18,18 @@ export const useOutdoorAreaStore = defineStore('outdoorArea', {
         reset() {
             this.coordinates = []
             this.localeId = null
+        },
+        async saveOutdoorArea() {
+            try {
+                const coords = this.coordinates.map(c => [c.lng, c.lat])
+                await axios.put(`${SERVER_OUTDOOR}/${this.localeId}`, {
+                    type: 'Polygon',
+                    coordinates: [coords]
+                })
+                this.reset()
+            } catch (err) {
+                console.error('Fehler beim Speichern:', err)
+            }
         }
     }
 })
