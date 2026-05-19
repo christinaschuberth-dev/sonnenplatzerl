@@ -164,6 +164,15 @@ public class LocaleMapper {
 
     }
 
+  private String mapCategory(String osmCategory) {
+    return switch (osmCategory) {
+      case "fast_food", "food_court" -> "restaurant";
+      case "biergarten" -> "pub";
+      case "internet_cafe" -> "cafe";
+      default -> osmCategory;
+    };
+  }
+
     public Locale toEntity(LocaleImportDAO localeImportDAO) {
 
         //Prüfen, ob Lokal schon in der DB ist
@@ -180,13 +189,15 @@ public class LocaleMapper {
 
         List<String> allowedCategories = List.of(
                 "restaurant", "cafe", "bar", "pub", "food_court", "fast_food",
-                "public_building"
+                "public_building", "biergarten", "internet_cafe"
         );
         if (!allowedCategories.contains(localeImportDAO.getCategoryName())){
           return null;
         }
 
-        Optional<Category> existingCategory = categoryJpaRepository.findByName(localeImportDAO.getCategoryName());
+        String mappedCategoryName = mapCategory(localeImportDAO.getCategoryName());
+
+        Optional<Category> existingCategory = categoryJpaRepository.findByName(mappedCategoryName);
 
         Category category;
 
@@ -194,7 +205,7 @@ public class LocaleMapper {
             category = existingCategory.get();
         } else {
             Category newCategory = new Category();
-            newCategory.setName(localeImportDAO.getCategoryName());
+            newCategory.setName(mappedCategoryName);
             category = categoryJpaRepository.save(newCategory);
         }
         

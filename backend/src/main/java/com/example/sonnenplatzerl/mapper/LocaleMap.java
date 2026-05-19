@@ -32,7 +32,8 @@ public class LocaleMap {
             locale.isOutdoorSeating(),
             locale.getWebsiteLink(),
             locale.getEmail(),
-            new CategoryResponseDTO(locale.getCategory().getCategoryId(),locale.getCategory().getName())
+            new CategoryResponseDTO(locale.getCategory().getCategoryId(),locale.getCategory().getName()),
+            locale.getOutline() !=null ? true : null
     );
   }
 
@@ -44,25 +45,6 @@ public class LocaleMap {
     return localDTOList;
 
   }
-
-//
-//  public String localeToGeoJson(Geometry geometry) {
-//    //ist es null, polygone oder mulitpolygone -> sonst error
-//
-//    //verarbeite wenn null -> gebe null zurück
-//
-//    //verarbeite wenn polygone -> in string polygon umwändeln gebe das zurück
-//
-//    //verarbeite wenn mulitpolygone -> in string mulipolyon gebe zurück
-//
-//    if (geometry == null) return null;
-//    return switch (geometry.getGeometryType()) {
-//      case "Polygon" -> convertPolygon((Polygon) geometry);
-//      case "MultiPolygon" -> convertMultiPolygon((MultiPolygon) geometry);
-//      default -> throw new IllegalArgumentException(
-//              "Unsupported geometry type: " + geometry.getGeometryType());
-//    };
-//  }
 
   public String localeToGeoJson(org.geolatte.geom.Geometry geolatteGeometry) {
     if (geolatteGeometry == null) return null;

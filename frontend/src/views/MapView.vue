@@ -8,19 +8,24 @@ import {useNotificationStore} from "@/stores/notificationStore.js";
 
 
 import basicPin from "@/assets/icons/basicPin.png";
+import basicPinDark from "@/assets/icons/basicPinDark.png";
 import pubPin from "@/assets/icons/pubPinSun.png";
-import barPin from "@/assets/icons/barPinSun.png";
-import cafePin from "@/assets/icons/cafePinSun.png";
-import publicBuildingPin from "@/assets/icons/publicBuildingPinSun.png";
-import restaurantPin from "@/assets/icons/restaurantPinSun.png";
-import starPin from "@/assets/icons/starPinSun.png";
 import pubPinDark from "@/assets/icons/pubPinDark.png";
-import restaurantPinDark from "@/assets/icons/restaurantPinDark.png";
+import pubPinDisabled from "@/assets/icons/pubPinDisabled.png";
+import barPin from "@/assets/icons/barPinSun.png";
 import barPinDark from "@/assets/icons/barPinDark.png";
+import barPinDisabled from "@/assets/icons/barPinDisabled.png";
+import cafePin from "@/assets/icons/cafePinSun.png";
 import cafePinDark from "@/assets/icons/cafePinDark.png";
+import cafePinDisabled from "@/assets/icons/cafePinDisabled.png";
+import publicBuildingPin from "@/assets/icons/publicBuildingPinSun.png";
+import publicBuildingPinDisabled from "@/assets/icons/publicBuildingPinDisabled.png";
+import restaurantPin from "@/assets/icons/restaurantPinSun.png";
+import restaurantPinDark from "@/assets/icons/restaurantPinDark.png";
+import restaurantPinDisabled from "@/assets/icons/restaurantPinDisabled.png";
+import starPin from "@/assets/icons/starPinSun.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
-import LocaleDetails from "@/components/LocaleDetails.vue";
-import * as shadeMap from "vue-router/dist/index-BzEKChPW.d.ts";
+import starPinDisabled from "@/assets/icons/starPinDisabled.png";
 
 const notificationStore = useNotificationStore();
 const mapContainer = ref(null);
@@ -29,6 +34,7 @@ const featureCollection = ref();
 const outlineCollection = ref();
 const mapFailed = ref(false);
 const localeStore = useLocaleStore();
+let shadeMap = null;
 
 
 const updateLocales = async () =>{
@@ -42,7 +48,7 @@ const updateLocales = async () =>{
 
   featureCollection.value = {
     type: "FeatureCollection",
-    features: localeStore.locales.map(locale => ({
+    features: localeStore.locales.map((locale, index )=> ({
       type: "Feature",
       geometry: {
         type: "Point",
@@ -50,7 +56,8 @@ const updateLocales = async () =>{
       },
       properties: {
         label: locale.category.name,
-        inSun: true,
+        inSun: null,
+        hasOutdoor: locale.outdoorSeating,
         name: locale.name,
         city: locale.city
       }
@@ -125,7 +132,6 @@ onMounted(() => {
     const loadIcon = (url, name) => new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        // Sobald das Bild geladen ist, wird es Mapbox übergeben
         if (!map.hasImage(name)) {
           map.addImage(name, img);
         }
@@ -140,64 +146,24 @@ onMounted(() => {
 
     await Promise.all([
       loadIcon(basicPin, 'basicPin'),
+      loadIcon(basicPinDark, 'basicPinDark'),
       loadIcon(barPin, 'barPin'),
       loadIcon(barPinDark, 'barPinDark'),
+      loadIcon(barPinDisabled, 'barPinDisabled'),
       loadIcon(pubPin, 'pubPin'),
       loadIcon(pubPinDark, 'pubPinDark'),
+      loadIcon(pubPinDisabled, 'pubPinDisabled'),
       loadIcon(cafePin, 'cafePin'),
-      loadIcon(cafePinDark,  'cafePinDark'),
+      loadIcon(cafePinDark, 'cafePinDark'),
+      loadIcon(cafePinDisabled, 'cafePinDisabled'),
       loadIcon(starPin, 'starPin'),
       loadIcon(starPinDark, 'starPinDark'),
+      loadIcon(starPinDisabled, 'starPinDisabled'),
       loadIcon(publicBuildingPin, 'publicBuildingPin'),
       loadIcon(restaurantPin, 'restaurantPin'),
-      loadIcon(restaurantPinDark, 'restaurantPinDark')
+      loadIcon(restaurantPinDark, 'restaurantPinDark'),
+      loadIcon(restaurantPinDisabled, 'restaurantPinDisabled')
     ]);
-
-
-    map.addLayer({
-      id: 'locales',
-      source: 'locale-data',
-      type: 'symbol',
-      layout: {
-        'icon-image': [
-          'case',
-          ['==', ['get', 'label'], 'pub'],
-          ['case', ['==', ['get', 'inSun'], true],
-            'pubPin', //if inSun true than use light Ping
-            'pubPinDark' //if false dark Pin
-          ],
-          ['==', ['get', 'label'], 'bar'],
-          ['case', ['==', ['get', 'inSun'], true],
-            'barPin',
-            'barPinDark'
-          ],
-          ['==', ['get', 'label'], 'restaurant'],
-          ['case', ['==', ['get', 'inSun'], true],
-            'restaurantPin',
-            'restaurantPinDark'
-          ],
-          ['==', ['get', 'label'], 'cafe'],
-          ['case', ['==', ['get', 'inSun'], true],
-            'cafePin',
-            'cafePinDark'
-          ],
-          ['==', ['get', 'label'], 'star'],
-          ['case', ['==', ['get', 'inSun'], true],
-            'starPin',
-            'starPinDark'
-          ],
-          'basicPin'
-        ],
-        'icon-size': 0.6,
-        'icon-anchor': 'bottom',
-        //'text-field': ['get', 'name']
-      },
-      paint: {
-        'icon-opacity': 1.0,
-      }
-    });
-
-    //make another get request for all polygone -> store polygone in seperate array
 
     await getOutlines();
 
@@ -214,15 +180,98 @@ onMounted(() => {
         'fill-color': 'rgba(255,0,54,0.5)',
         'fill-opacity': 1
       }
-    })
+    });
 
-    //addLayer for polygone
+    map.addSource('mapbox-buildings', {
+      type: 'vector',
+      url: 'mapbox://mapbox.mapbox-streets-v8'
+    });
 
-    const shadeMap = new ShadeMap({
+    map.addLayer({
+      id: 'buildings-hidden',
+      type: 'fill',
+      source: 'mapbox-buildings',
+      'source-layer': 'building',
+      paint: {
+        'fill-opacity': 0
+      }
+    });
+
+    map.addLayer({
+      id: 'locales',
+      source: 'locale-data',
+      type: 'symbol',
+      slot: 'top',
+      layout: {
+        'icon-image': [
+          'case',
+          // PUB
+          ['==', ['get', 'label'], 'pub'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'pubPinDisabled',
+            ['==', ['get', 'inSun'], true], 'pubPin',
+            'pubPinDark'
+          ],
+          // BAR
+          ['==', ['get', 'label'], 'bar'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'barPinDisabled',
+            ['==', ['get', 'inSun'], true], 'barPin',
+            'barPinDark'
+          ],
+          // RESTAURANT
+          ['==', ['get', 'label'], 'restaurant'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'restaurantPinDisabled',
+            ['==', ['get', 'inSun'], true], 'restaurantPin',
+            'restaurantPinDark'
+          ],
+          // CAFE
+          ['==', ['get', 'label'], 'cafe'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'cafePinDisabled',
+            ['==', ['get', 'inSun'], true], 'cafePin',
+            'cafePinDark'
+          ],
+          // STAR
+          ['==', ['get', 'label'], 'star'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'starPinDisabled',
+            ['==', ['get', 'inSun'], true], 'starPin',
+            'starPinDark'
+          ],
+          'basicPin'
+        ],
+        'icon-size': 0.6,
+        'icon-anchor': 'bottom',
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+      paint: {
+        'icon-opacity': 1.0,
+      }
+    });
+
+
+    await new Promise(resolve => map.once('idle', resolve));
+
+
+// alle verfügbaren Sources ausgeben
+    console.log('Sources:', Object.keys(map.getStyle().sources));
+
+// alle verfügbaren Layer ausgeben
+    console.log('Layers:', map.getStyle().layers.map(l => l.id));
+
+
+    /* const testDate = new Date();
+    testDate.setHours(22, 0, 0);
+     */
+
+    shadeMap = new ShadeMap({
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
       date: new Date(),
-      color: '#01112f',
-      opacity: 0.7,
+      color: 'rgb(4,23,57)',
+      opacity: 0.2,
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
@@ -230,29 +279,39 @@ onMounted(() => {
             `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
         getElevation: ({r, g, b}) => (r * 256 + g + b / 256) - 32768
       },
-      getFeatures: () =>
-          map.querySourceFeatures('composite', {sourceLayer: 'building'})
-              .filter(f => f.properties?.height)
-    }).addTo(map)
+      getFeatures: () => {
+        const buildings = map.querySourceFeatures('mapbox-buildings', {sourceLayer: 'building'})
+            .filter(f => f.properties?.height)
 
-    //check if the location is in the sun or not
+        //console.log('Gebäude für ShadeMap:', buildings.length);
+        return buildings;
+      }
+    }).addTo(map);
+
     shadeMap.on('idle', async () => {
+      const mapCanvas = map.getCanvas();
+      const rect = mapCanvas.getBoundingClientRect();
+
       for (const locale of featureCollection.value.features) {
         const [lng, lat] = locale.geometry.coordinates;
+
         const point = map.project([lng, lat]);
-        const x = Math.round(point.x);
-        const y = Math.round(point.y);
-        const inTheSun = await shadeMap.isPositionInSun(x, y) ;
-        console.log(inTheSun);
-        //console.log(`Position ${lat},${lng} is in ${inTheSun ? 'sun' : 'shade'}`);
+
+        const x = Math.round(point.x + rect.left);
+        const y = Math.round(point.y + rect.top);
+
+        const inTheSun = await shadeMap.isPositionInSun(x, y);
 
         locale.properties.inSun = inTheSun;
-      };
 
+        //console.log(`${locale.properties.name}: ${inTheSun ? '☀️' : '🌑'} x:${x} y:${y}`);
 
+      }
 
       map.getSource('locale-data').setData(featureCollection.value);
     });
+
+
 
   });
 
@@ -273,14 +332,14 @@ onMounted(() => {
   map.on('moveend', async () =>{
 
     await updateLocales();
-
     map.getSource('locale-data').setData(featureCollection.value) ;
 
     await getOutlines();
-
     map.getSource('outlines').setData(outlineCollection.value);
 
-
+    if (shadeMap) {
+      shadeMap.setDate(new Date()); // triggert neues idle event
+    }
   });
 
 });
