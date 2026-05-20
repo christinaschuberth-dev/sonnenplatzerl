@@ -1,12 +1,11 @@
 <script setup>
-import { ref, onMounted, onUnmounted, onBeforeMount } from 'vue'
+import { ref, onMounted, onUnmounted, onBeforeMount, computed } from 'vue'
 import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
 import {useNotificationStore} from "@/stores/notificationStore.js";
-
-
+import SearchBar from "@/components/SearchBar.vue";
 import basicPin from "@/assets/icons/basicPin.png";
 import basicPinDark from "@/assets/icons/basicPinDark.png";
 import pubPin from "@/assets/icons/pubPinSun.png";
@@ -19,7 +18,6 @@ import cafePin from "@/assets/icons/cafePinSun.png";
 import cafePinDark from "@/assets/icons/cafePinDark.png";
 import cafePinDisabled from "@/assets/icons/cafePinDisabled.png";
 import publicBuildingPin from "@/assets/icons/publicBuildingPinSun.png";
-import publicBuildingPinDisabled from "@/assets/icons/publicBuildingPinDisabled.png";
 import restaurantPin from "@/assets/icons/restaurantPinSun.png";
 import restaurantPinDark from "@/assets/icons/restaurantPinDark.png";
 import restaurantPinDisabled from "@/assets/icons/restaurantPinDisabled.png";
@@ -27,28 +25,30 @@ import starPin from "@/assets/icons/starPinSun.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
 import starPinDisabled from "@/assets/icons/starPinDisabled.png";
 
+
 const notificationStore = useNotificationStore();
 const mapContainer = ref(null);
 let map = null;
-const featureCollection = ref();
 const outlineCollection = ref();
 const mapFailed = ref(false);
 const localeStore = useLocaleStore();
 let shadeMap = null;
+const currentBounds = ref(null);
+const currentCategory = ref('');
+const inSunMap = ref({});
+const featureCollection = ref({});
+const moveMap = ref(false);
 
 
-const updateLocales = async () =>{
-  const bounds = map.getBounds();
+const handleInputValue = (newValue) => {
+  currentCategory.value = newValue;
+}
 
-  const boundingBoxCoor = {
-    sw: bounds.getSouthWest(),
-    ne: bounds.getNorthEast()
-  }
-  await localeStore.getLocaleList(boundingBoxCoor);
 
+const buildFeatureCollection = () => {
   featureCollection.value = {
     type: "FeatureCollection",
-    features: localeStore.locales.map((locale, index )=> ({
+    features: localeStore.locales.map((locale) => ({
       type: "Feature",
       geometry: {
         type: "Point",
@@ -64,14 +64,36 @@ const updateLocales = async () =>{
     }))
   };
 
-  return featureCollection;
+  console.log(featureCollection.value);
+}
+
+
+
+const updateLocales = async () => {
+  const bounds = map.getBounds();
+
+  const boundingBoxCoor = {
+    sw: bounds.getSouthWest(),
+    ne: bounds.getNorthEast()
+  }
+  await localeStore.getLocaleList(boundingBoxCoor);
+  buildFeatureCollection();
+}
+
+const refreshMap = () => {
+  if (!map.getSource('locale-data')) return;
+  buildFeatureCollection();
+  map.getSource('locale-data').setData(featureCollection.value);
+
+  if (shadeMap) {
+    shadeMap.setDate(new Date());
+  }
 }
 
 const getOutlines = async () => {
-  console.log(localeStore.locales)
+  //console.log(localeStore.locales)
   const ids = localeStore.locales.map(locale => locale.localeId);
 
-  //check if store is working properly
   await localeStore.getLocaleOutlineList(ids);
 
   outlineCollection.value = {
@@ -112,22 +134,25 @@ onMounted(() => {
       zoom: 15
     });
   } catch (err) {
-      console.error(err);
-      mapFailed.value = true;
-      notificationStore.showMessage('Karte konnte nicht initialisiert werden. ' +
-          'Versuchen Sie, die App in einem anderen Browser zu verwenden.');
+    console.error(err);
+    mapFailed.value = true;
+    notificationStore.showMessage('Karte konnte nicht initialisiert werden. ' +
+        'Versuchen Sie, die App in einem anderen Browser zu verwenden.');
   }
 
   //One time when the map loads
+  // ON LOAD --------------------------------------------------------------------------------------------
   map.on('load', async () => {
 
     await updateLocales();
 
-    map.addSource('locale-data', {
-      "type": "geojson",
-      "data": featureCollection.value
-    });
+    const bounds = map.getBounds();
+    currentBounds.value = {
+      sw: bounds.getSouthWest(),
+      ne: bounds.getNorthEast()
+    };
 
+    console.log(currentBounds.value);
 
     const loadIcon = (url, name) => new Promise((resolve, reject) => {
       const img = new Image();
@@ -144,6 +169,7 @@ onMounted(() => {
       img.src = url; // Hier wird die Import-URL zugewiesen
     });
 
+    // LOAD ICONS --------------------------------------------------------------------------------------------
     await Promise.all([
       loadIcon(basicPin, 'basicPin'),
       loadIcon(basicPinDark, 'basicPinDark'),
@@ -167,6 +193,7 @@ onMounted(() => {
 
     await getOutlines();
 
+    // OUTLINES LAYER --------------------------------------------------------------------------------------------
     map.addSource('outlines', {
       type: 'geojson',
       data: outlineCollection.value
@@ -182,6 +209,7 @@ onMounted(() => {
       }
     });
 
+    // MAPBOX LAYER --------------------------------------------------------------------------------------------
     map.addSource('mapbox-buildings', {
       type: 'vector',
       url: 'mapbox://mapbox.mapbox-streets-v8'
@@ -195,6 +223,12 @@ onMounted(() => {
       paint: {
         'fill-opacity': 0
       }
+    });
+
+    // LOCALES LAYER --------------------------------------------------------------------------------------------
+    map.addSource('locale-data', {
+      "type": "geojson",
+      "data": featureCollection.value
     });
 
     map.addLayer({
@@ -252,21 +286,9 @@ onMounted(() => {
       }
     });
 
-
     await new Promise(resolve => map.once('idle', resolve));
 
-
-// alle verfügbaren Sources ausgeben
-    console.log('Sources:', Object.keys(map.getStyle().sources));
-
-// alle verfügbaren Layer ausgeben
-    console.log('Layers:', map.getStyle().layers.map(l => l.id));
-
-
-    /* const testDate = new Date();
-    testDate.setHours(22, 0, 0);
-     */
-
+    // SHADE - MAP --------------------------------------------------------------------------------------------
     shadeMap = new ShadeMap({
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
       date: new Date(),
@@ -292,31 +314,27 @@ onMounted(() => {
       const mapCanvas = map.getCanvas();
       const rect = mapCanvas.getBoundingClientRect();
 
-      for (const locale of featureCollection.value.features) {
-        const [lng, lat] = locale.geometry.coordinates;
-
-        const point = map.project([lng, lat]);
+      // Direkt über Store iterieren, nicht über featureCollection
+      for (const locale of localeStore.locales) {
+        const point = map.project([locale.location.lng, locale.location.lat]);
 
         const x = Math.round(point.x + rect.left);
         const y = Math.round(point.y + rect.top);
 
         const inTheSun = await shadeMap.isPositionInSun(x, y);
 
-        locale.properties.inSun = inTheSun;
-
-        //console.log(`${locale.properties.name}: ${inTheSun ? '☀️' : '🌑'} x:${x} y:${y}`);
-
+        // localeId ist hier verfügbar weil wir direkt aus dem Store lesen
+        inSunMap.value[locale.localeId] = inTheSun;
       }
 
       map.getSource('locale-data').setData(featureCollection.value);
     });
 
-
-
   });
 
-  // Add geolocate control to the map.
-  const geolocate = new mapboxgl.GeolocateControl({
+    // LOCATION --------------------------------------------------------------------------------------------
+    // Add geolocate control to the map.
+    const geolocate = new mapboxgl.GeolocateControl({
       positionOptions: {
         enableHighAccuracy: true
       },
@@ -324,25 +342,49 @@ onMounted(() => {
       trackUserLocation: true,
       // Arrow next to the location dot to indicate which direction the device is heading.
       showUserHeading: true
-  });
+    });
 
-  map.addControl(geolocate);
+    map.addControl(geolocate);
 
-  //By every movement of the map do this
-  map.on('moveend', async () =>{
+  // MOVE - MAP ------------------------------------------------------------------------------------------
+  map.on('moveend', async () => {
+    const bounds = map.getBounds();
+    currentBounds.value = {
+      sw: bounds.getSouthWest(),
+      ne: bounds.getNorthEast()
+    };
 
-    await updateLocales();
-    map.getSource('locale-data').setData(featureCollection.value) ;
+    console.log(currentBounds.value);
 
+    const categories = ['restaurant', 'cafe', 'bar', 'pub'];
+
+    if (categories.includes(currentCategory.value)) { //currentCategory is emitted from searchbar
+      await localeStore.getLocaleListFromCategory(currentBounds.value, currentCategory.value);
+      buildFeatureCollection();
+
+    } else if (currentCategory.value) {
+      await localeStore.searchByName(currentCategory.value);
+      buildFeatureCollection();
+
+    } else {
+      await updateLocales();
+    }
+
+    if (currentCategory.value){
+      moveMap.value = true;
+    } else {
+      moveMap.value = false;
+    }
+
+    map.getSource('locale-data').setData(featureCollection.value);
     await getOutlines();
     map.getSource('outlines').setData(outlineCollection.value);
-
-    if (shadeMap) {
-      shadeMap.setDate(new Date()); // triggert neues idle event
-    }
   });
 
+
 });
+
+
 
 onUnmounted(() => {
   map?.remove()
@@ -353,12 +395,52 @@ onUnmounted(() => {
 </script>
 
 <template>
+
   <div class="wrapper">
-    <div ref="mapContainer" class="map-container" />
+
+      <div ref="mapContainer" class="map-container" />
+    <div class="d-flex">
+      <div class="searchOverlay d-flex flex-column justify-content-start">
+        <SearchBar
+            :boundingBox="currentBounds"
+             @localesUpdated="refreshMap"
+             @inputValue="handleInputValue"
+            :inSunMap="inSunMap"/>
+      </div>
+      <div class="searchOverlayUser">
+        <button  class="btn btn-transparent"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.searchOverlay {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: 90%;
+  max-width: 100vw;
+
+}
+
+.btn-search{
+  width: 16rem;
+}
+
+.searchOverlayUser {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(48%);
+  z-index: 10;
+  width: 90%;
+  max-width: 100vw;
+
+}
+
 .map-container {
   width: 100%;
   height: 100%;
@@ -372,10 +454,5 @@ onUnmounted(() => {
   height: 100vh;
 }
 
-.localeCard {
-  position: absolute;
-  bottom: 0;
-  margin-bottom: 3vh;
-  z-index: 1;
-}
+
 </style>

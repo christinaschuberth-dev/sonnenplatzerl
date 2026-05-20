@@ -21,10 +21,6 @@ public class LocaleService {
   }
 
   public List<LocaleResponseDTO> getLocaleList(String swLngStr, String swLatStr, String neLngStr, String neLatStr)  {
-//    GeometryFactory factory = new GeometryFactory();
-//    Point sw = factory.createPoint(new Coordinate(boundingBox.getSw().getLng(), boundingBox.getSw().getLat()));
-//    Point ne = factory.createPoint(new Coordinate(boundingBox.getNe().getLng(), boundingBox.getNe().getLat()));
-
     double swLng = Double.parseDouble(swLngStr);
     double swLat = Double.parseDouble(swLatStr);
     double neLng = Double.parseDouble(neLngStr);
@@ -36,6 +32,27 @@ public class LocaleService {
 
     return localeResponseDTOList;
   };
+
+  public List<LocaleResponseDTO>  getLocaleListFromCategory(String swLngStr, String swLatStr, String neLngStr, String neLatStr, String category){
+    double swLng = Double.parseDouble(swLngStr);
+    double swLat = Double.parseDouble(swLatStr);
+    double neLng = Double.parseDouble(neLngStr);
+    double neLat = Double.parseDouble(neLatStr);
+
+    List<Locale> localeList = localeRepository.findWithinBoundsByCategory(swLng, swLat, neLng, neLat, category);
+
+    List<LocaleResponseDTO> localeResponseDTOList = localeMapper.convertToRespDTOList(localeList);
+    return localeResponseDTOList;
+  };
+
+  public List<LocaleResponseDTO> searchByName(String name){
+
+    List<Locale> localeList = localeRepository.findByPartialName(name);
+
+    List<LocaleResponseDTO> localeResponseDTOList = localeMapper.convertToRespDTOList(localeList);
+    return localeResponseDTOList;
+
+  }
 
 
 

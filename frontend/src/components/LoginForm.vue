@@ -73,8 +73,8 @@ const userLoginForm = async () => {
         >
         <label for="userInput">Benutzername oder Email</label>
         <small style="color: red" v-for="error in userInputErrors" :key="error.$uid">
-        {{ error }}
-      </small>
+          {{ error }}
+        </small>
       </div>
 
       <div class="form-floating mb-3">

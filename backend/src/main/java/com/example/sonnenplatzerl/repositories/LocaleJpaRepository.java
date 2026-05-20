@@ -25,6 +25,26 @@ public interface LocaleJpaRepository extends JpaRepository<Locale, Integer> {
           @Param("neLat") double neLat
   );
 
+  @Query(value = "SELECT l.* FROM locale l " +
+          "JOIN category c ON l.category_id = c.category_id " +
+          "WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326)) " +
+          "AND LOWER(c.name) = LOWER(:category) " +
+          "ORDER BY l.outdoor_seating DESC LIMIT 50", nativeQuery = true)
+  List<Locale> findWithinBoundsByCategory(
+          @Param("swLng") double swLng,
+          @Param("swLat") double swLat,
+          @Param("neLng") double neLng,
+          @Param("neLat") double neLat,
+          @Param("category") String category
+  );
+
+  @Query(value = "SELECT * FROM locale l " +
+          "WHERE LOWER(l.name) LIKE LOWER(CONCAT('%', :name, '%')) " +
+          "ORDER BY l.outdoor_seating DESC LIMIT 5", nativeQuery = true)
+  List<Locale> findByPartialName(
+          @Param("name") String name
+  );
+
 
   // All locales without outline column
 
