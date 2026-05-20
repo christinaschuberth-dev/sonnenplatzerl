@@ -16,26 +16,9 @@ public interface LocaleJpaRepository extends JpaRepository<Locale, Integer> {
     Optional<Locale> findByOsmId(String osmId);
 
 
-//  @Query(value = "SELECT * FROM locale l WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326)) AND l.outline IS NULL ORDER BY l.outdoor_seating DESC LIMIT 80", nativeQuery = true )
-//  List<Locale> findWithinBounds(
-//          @Param("swLng") double swLng,
-//          @Param("swLat") double swLat,
-//          @Param("neLng") double neLng,
-//          @Param("neLat") double neLat
-//  );
-
-//  @Query(value = "SELECT * FROM locale l WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326)) AND l.outline IS NOT NULL ORDER BY l.outdoor_seating DESC LIMIT 80", nativeQuery = true )
-//  List<Locale> findWithinBounds(
-//          @Param("swLng") double swLng,
-//          @Param("swLat") double swLat,
-//          @Param("neLng") double neLng,
-//          @Param("neLat") double neLat
-//  );
 
 
-
-
-  @Query(value = "SELECT * FROM locale l WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326)) ORDER BY l.outdoor_seating DESC LIMIT 80", nativeQuery = true)
+  @Query(value = "SELECT * FROM locale l WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326)) ORDER BY l.outdoor_seating DESC LIMIT 50", nativeQuery = true)
   List<Locale> findWithinBounds(
           @Param("swLng") double swLng,
           @Param("swLat") double swLat,

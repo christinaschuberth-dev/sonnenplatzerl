@@ -50,17 +50,19 @@ public class LocaleImportService {
             //dann in DTO umwandeln, in Entity umwandeln und speichern
             LocaleImportDAO localeImportDAO = localeMapper.mapNodeToDTO(feature);
             Locale locale = localeMapper.toEntity(localeImportDAO);
-            if (locale != null) {
-                localeJpaRepository.save(locale);
+            if(locale==null){ //if category not accepted then locale is null
+              continue;
             }
-//            saved++ //testing
-//            if (saved == 1) {
-//                System.out.println("Erstes Lokal gespeichert: " + locale.getName());
-//                System.out.println("Count in DB: " + localeJpaRepository.count());
-//            }
-//            if (saved <= 3) {
-//                System.out.println("OsmId: " + locale.getOsmId() + ", Name: " + locale.getName());
-//            }
+
+            localeJpaRepository.save(locale);
+            //saved++; //testing
+            //if (saved == 1) {
+                //System.out.println("Erstes Lokal gespeichert: " + locale.getName());
+                //System.out.println("Count in DB: " + localeJpaRepository.count());
+            //}
+            //if (saved <= 3) {
+                //System.out.println("OsmId: " + locale.getOsmId() + ", Name: " + locale.getName());
+            //}
         }
 //        System.out.println("Total: " + total + ", Skipped: " + skipped + ", Saved: " + saved);
     }

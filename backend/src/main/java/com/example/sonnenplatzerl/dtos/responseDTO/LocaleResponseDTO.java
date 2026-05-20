@@ -31,5 +31,6 @@ public class LocaleResponseDTO {
   private String websiteLink;
   private String email;
   private CategoryResponseDTO category;
+  private Boolean hasOutdoor;
 
 }
