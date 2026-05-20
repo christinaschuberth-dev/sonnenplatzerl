@@ -13,12 +13,16 @@ const showHistory = ref(false);
 
 const showList = ref(false);
 
+let searchTimeout = null;
+
 
 
 const searchName = async () => {
   if (input.value.length === 0) {
     showList.value = false;
     localeStore.locales = [];
+    emit('inputValue', '');
+    return;
   } else {
     showList.value = true;
   }
@@ -28,6 +32,7 @@ const searchName = async () => {
 
 const clearInput = () => {
   input.value = '';
+  showList.value = false;
   emit('inputValue', '');
 }
 
@@ -35,6 +40,11 @@ const categoryInput = (filter) => {
   input.value = filter;
   emit('inputValue', filter);
 }
+
+clearTimeout(searchTimeout);
+searchTimeout = setTimeout(async () => {
+  await localeStore.searchByName(input.value);
+}, 300);
 
 
 
@@ -59,7 +69,7 @@ const categoryInput = (filter) => {
 
       </div>
       <div v-if="showHistory">
-        <LocalList v-if="showList" :inSunMap="props.inSunMap"/>
+        <LocalList v-if="showList" :inSunMap="props.inSunMap" class="locale-list"/>
       </div>
     </div>
 
@@ -72,6 +82,10 @@ const categoryInput = (filter) => {
 </template>
 
 <style scoped>
+.locale-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
 
   .search-container {
     background-color: white;

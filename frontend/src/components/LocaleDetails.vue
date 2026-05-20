@@ -3,18 +3,36 @@
   import SunStatusIcon from "@/components/SunStatusIcon.vue";
   import { useWeatherStore } from "@/stores/weatherStore.js";
   import { useLocaleStore } from '@/stores/locale.js'
+  import {useUserStore} from "@/stores/user.js";
   import AddOutsideAreaButton from "@/components/AddOutsideAreaButton.vue";
   import FavoriteStatusIcon from "@/components/FavoriteStatusIcon.vue";
-  import {computed} from "vue";
+  import {computed, ref} from "vue";
+  import { useRoute, useRouter } from 'vue-router';
+
 
   const weatherStore = useWeatherStore();
   const localeStore = useLocaleStore();
+  const userStore = useUserStore();
+  const router = useRouter();
 
+  const isFavorite = ref(false);
   const locale = computed(() => localeStore.selectedLocale)
 
   function notNull(value) {
     return value && value !== null && value !== undefined
   } //if value is not null and not undefined, return true
+
+  const favAccess = async () => {
+    if (userStore.jwt === null) {
+      router.push({ name: 'login' });
+      return;
+    }
+    if (favoritesStore.isFavorite) {
+      await favoritesStore.removeFavorite(locale.value.localeId);
+    } else {
+      await favoritesStore.addFavorite(locale.value.localeId);
+    }
+  }
 </script>
 
 <template>
@@ -56,7 +74,7 @@
         </div>
         <GoogleMapsButton :lat="locale.location.lat" :lon="locale.location.lng" class="route-button"/>
         <AddOutsideAreaButton :localeId="locale.localeId"/>
-        <FavoriteStatusIcon :localeId="locale.localeId"></FavoriteStatusIcon>
+        <FavoriteStatusIcon @change="favAccess" :localeId="locale.localeId"></FavoriteStatusIcon>
       </div>
     </div>
   </div>

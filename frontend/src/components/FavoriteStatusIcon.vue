@@ -1,23 +1,29 @@
 <script setup>
 import { onMounted } from 'vue'
-import { useFavoritesStore} from '@/stores/favoritesStore.js'
+import { useFavoritesStore} from '@/stores/favoritesStore.js';
+import { useUserStore } from '@/stores/user.js';
 
-  const props = defineProps(['localeId']);
-  const favoritesStore = useFavoritesStore();
+const props = defineProps(['localeId']);
+const favoritesStore = useFavoritesStore();
+const userStore = useUserStore();
+
+const emit = defineEmits(['change']);
 
   onMounted(async () => {
-    if (props.localeId) {
-      await favoritesStore.checkIfFavorite(props.localeId)
+    if (!props.localeId || userStore.jwt === null) {
+      return;
     }
+    await favoritesStore.checkIfFavorite(props.localeId)
   });
 
 async function toggleFavorite() {
-  if (favoritesStore.isFavorite) {
+  emit('change');
+  /*if (favoritesStore.isFavorite) {
     await favoritesStore.removeFavorite(props.localeId)
   } else {
     await favoritesStore.addFavorite(props.localeId)
   }
-  console.log('Lokal ist Favorit: ', favoritesStore.isFavorite);
+  console.log('Lokal ist Favorit: ', favoritesStore.isFavorite);*/
 }
 </script>
 
