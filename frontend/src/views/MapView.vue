@@ -19,15 +19,10 @@ import cafePin from "@/assets/icons/cafePinSun.png";
 import cafePinDark from "@/assets/icons/cafePinDark.png";
 import cafePinDisabled from "@/assets/icons/cafePinDisabled.png";
 import publicBuildingPin from "@/assets/icons/publicBuildingPinSun.png";
-import publicBuildingPinDisabled from "@/assets/icons/publicBuildingPinDisabled.png";
 import restaurantPin from "@/assets/icons/restaurantPinSun.png";
 import restaurantPinDark from "@/assets/icons/restaurantPinDark.png";
 import restaurantPinDisabled from "@/assets/icons/restaurantPinDisabled.png";
 import starPin from "@/assets/icons/starPinSun.png";
-import pubPinDark from "@/assets/icons/pubPinDark.png";
-import restaurantPinDark from "@/assets/icons/restaurantPinDark.png";
-import barPinDark from "@/assets/icons/barPinDark.png";
-import cafePinDark from "@/assets/icons/cafePinDark.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
 import LocaleDetails from "@/components/LocaleDetails.vue";
 import { useRoute, useRouter } from 'vue-router'
@@ -39,8 +34,6 @@ const notificationStore = useNotificationStore();
 const newPinStore = useNewPinStore();
 const mapContainer = ref(null);
 let map = null;
-const mapFailed = ref(false);
-const localeStore = useLocaleStore();
 
 const route = useRoute();
 const router = useRouter();
