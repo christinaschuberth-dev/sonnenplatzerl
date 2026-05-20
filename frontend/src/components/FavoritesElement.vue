@@ -1,37 +1,37 @@
 <script setup>
   import SunStatusIcon from "@/components/SunStatusIcon.vue";
+  import FavoriteStatusIcon from "@/components/FavoriteStatusIcon.vue";
   import {useWeatherStore} from "@/stores/weatherStore.js";
+  import GoogleMapsButton from "@/components/GoogleMapsButton.vue";
 
   const props = defineProps(['item']);
   const weatherStore = useWeatherStore();
-
-  //ab hier: TODO: for testing-> Funktionalität bauen, dann löschen
-  const lat = '48.2087250100687';
-  const lon = '16.369876827647925';
-  const mapsURL = 'https://www.google.com/maps/dir/?api=1&origin=Current+Location&destination=' + lat + '%2C' + lon;
-  function openMapsInNewTab() {
-    window.open(mapsURL, "_blank")
-  }
 </script>
 
 <template>
   <div class="card-element" style="width: 16rem;">
     <div class="card-body">
-      <h5 class="card-title">Restaurantname</h5>
+      <h5 class="card-title">{{ item.name }}</h5>
+      <FavoriteStatusIcon :localeId="item.localeId"></FavoriteStatusIcon>
       <p class="card-text">
         <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
-        Restaurantaddresse</p>
-      <button @click="openMapsInNewTab" type="button" class="btn btn-primary mb-3 route-button">
-        Route planen
-      </button>
-
+        {{ item.streetname !== 'null' ? item.streetname + ', ' : '' }}{{ item.postcode !== 'null' ? item.postcode + ' ' : '' }}{{ 'Wien' }} </p>
+      <GoogleMapsButton :lat="item.location.lat" :lon="item.location.lng" class="route-button"/>
     </div>
   </div>
 </template>
 
 <style scoped>
-  .sun-status-icon {
 
+  h5 {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    font-size: 0.7rem;
+    margin-bottom: 0.7rem;
   }
 
 </style>

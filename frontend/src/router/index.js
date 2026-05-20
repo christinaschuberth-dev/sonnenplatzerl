@@ -29,7 +29,11 @@ const routes = [
       requiresAuth: true
     }
   },
-
+    {
+    path: '/updateFavorites',
+    name: 'updateLieblingsLokale',
+    component: () => import('@/views/AddUpdateFavoritesView.vue')
+    }
 ]
 
 const router = createRouter({

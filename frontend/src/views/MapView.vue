@@ -5,6 +5,8 @@ import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
 import {useNotificationStore} from "@/stores/notificationStore.js";
+import {useNewPinStore} from "@/stores/newPinStore.js";
+
 import SearchBar from "@/components/SearchBar.vue";
 import basicPin from "@/assets/icons/basicPin.png";
 import basicPinDark from "@/assets/icons/basicPinDark.png";
@@ -23,12 +25,19 @@ import restaurantPinDark from "@/assets/icons/restaurantPinDark.png";
 import restaurantPinDisabled from "@/assets/icons/restaurantPinDisabled.png";
 import starPin from "@/assets/icons/starPinSun.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
+import LocaleDetails from "@/components/LocaleDetails.vue";
+import { useRoute, useRouter } from 'vue-router'
+import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
 import starPinDisabled from "@/assets/icons/starPinDisabled.png";
 
-
+const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
+const newPinStore = useNewPinStore();
 const mapContainer = ref(null);
 let map = null;
+
+const route = useRoute();
+const router = useRouter();
 const outlineCollection = ref();
 const mapFailed = ref(false);
 const localeStore = useLocaleStore();
@@ -38,6 +47,11 @@ const currentCategory = ref('');
 const inSunMap = ref({});
 const featureCollection = ref({});
 const moveMap = ref(false);
+const isPicker = computed(() => route.query.picker === 'true');
+const isOutdoorPicker = computed(() => route.query.mode === 'outdoor');
+const showLocaleDetails = ref(false)
+
+
 
 
 const handleInputValue = (newValue) => {
@@ -48,7 +62,7 @@ const handleInputValue = (newValue) => {
 const buildFeatureCollection = () => {
   featureCollection.value = {
     type: "FeatureCollection",
-    features: localeStore.locales.map((locale) => ({
+    features: localeStore.locales.map(locale => ({
       type: "Feature",
       geometry: {
         type: "Point",
@@ -59,7 +73,8 @@ const buildFeatureCollection = () => {
         inSun: null,
         hasOutdoor: locale.outdoorSeating,
         name: locale.name,
-        city: locale.city
+        city: locale.city,
+        localeId: locale.localeId
       }
     }))
   };
@@ -111,6 +126,57 @@ const getOutlines = async () => {
 }
 
 
+//Choose Location
+
+function confirmLocation(){
+  const center = map.getCenter();
+  newPinStore.coordinates = `${center.lat.toFixed(5)}, ${center.lng.toFixed(5)}`;
+  router.push('/updateFavorites');
+}
+
+
+//Functions for adding outdoor area
+
+function confirmCoordinate() {
+  const center = map.getCenter()
+  outdoorAreaStore.addCoordinate(center.lat, center.lng)
+  updatePickerLine()
+}
+
+function removeCoordinate() {
+  outdoorAreaStore.removeLastCoordinate()
+  updatePickerLine()
+}
+
+async function finish() {
+  const coords = outdoorAreaStore.coordinates
+  if (coords[0].lat !== coords[coords.length - 1].lat) {
+    outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng)
+  }
+  await outdoorAreaStore.saveOutdoorArea()
+  router.push('/')
+}
+
+function updatePickerLine() {
+  const coords = outdoorAreaStore.coordinates.map(c => [c.lng, c.lat])
+  const geojson = {
+    type: 'Feature',
+    geometry: { type: 'LineString', coordinates: coords }
+  }
+  if (map.getSource('picker-line')) {
+    map.getSource('picker-line').setData(geojson)
+  } else {
+    map.addSource('picker-line', { type: 'geojson', data: geojson })
+    map.addLayer({
+      id: 'picker-line-layer',
+      type: 'line',
+      source: 'picker-line',
+      paint: { 'line-color': '#FF6D00', 'line-width': 2 }
+    })
+  }
+}
+
+//Load maps
 onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
@@ -157,6 +223,7 @@ onMounted(() => {
     const loadIcon = (url, name) => new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
+        //as soon as image is loaded, add to Mapbox
         if (!map.hasImage(name)) {
           map.addImage(name, img);
         }
@@ -297,9 +364,9 @@ onMounted(() => {
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
-        getSourceUrl: ({x, y, z}) =>
+        getSourceUrl: ({ x, y, z }) =>
             `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,
-        getElevation: ({r, g, b}) => (r * 256 + g + b / 256) - 32768
+        getElevation: ({ r, g, b }) => (r * 256 + g + b / 256) - 32768
       },
       getFeatures: () => {
         const buildings = map.querySourceFeatures('mapbox-buildings', {sourceLayer: 'building'})
@@ -344,7 +411,32 @@ onMounted(() => {
       showUserHeading: true
     });
 
-    map.addControl(geolocate);
+  map.addControl(geolocate);
+
+  //show LocaleDetails when clicking on locale symbol on map
+  let clickedOnLocale = false;
+
+  map.on('click', 'locales', (e) => {
+    clickedOnLocale = true;
+    const localeId = e.features[0].properties.localeId;
+    const locale = localeStore.locales.find(l => l.localeId === localeId);
+    localeStore.setSelectedLocale(locale);
+    showLocaleDetails.value = true;
+    console.log(locale)
+    console.log('Lokal Kategorie:' + locale.category.name)
+    console.log('streetname:', locale.streetname, typeof locale.streetname)
+    console.log('streetname:', JSON.stringify(locale.streetname))
+  });
+
+  //hide localeDetails when clicking on any other part of the map
+  map.on('click', (e) => {
+  if (clickedOnLocale) {
+    clickedOnLocale = false;
+    return;
+  }
+  showLocaleDetails.value = false
+});
+
 
   // MOVE - MAP ------------------------------------------------------------------------------------------
   map.on('moveend', async () => {
@@ -387,30 +479,59 @@ onMounted(() => {
 
 
 onUnmounted(() => {
-  map?.remove()
-  map = null
+  map?.remove();
+  map = null;
 });
 
 
 </script>
 
 <template>
-
   <div class="wrapper">
-
-      <div ref="mapContainer" class="map-container" />
+    <div ref="mapContainer" class="map-container" />
     <div class="d-flex">
       <div class="searchOverlay d-flex flex-column justify-content-start">
         <SearchBar
             :boundingBox="currentBounds"
-             @localesUpdated="refreshMap"
-             @inputValue="handleInputValue"
+            @localesUpdated="refreshMap"
+            @inputValue="handleInputValue"
             :inSunMap="inSunMap"/>
       </div>
       <div class="searchOverlayUser">
         <button  class="btn btn-transparent"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
       </div>
     </div>
+
+    <!-- Pin for both Picker Modi -->
+    <div v-if="isPicker" class="pin">📍</div>
+
+    <!-- Normal Picker Button (for user Pins) -->
+    <div v-if="isPicker && !isOutdoorPicker" class="confirm-btn">
+      <button class="btn btn-primary w-100" @click="confirmLocation">
+        Standort bestätigen
+      </button>
+    </div>
+
+    <!-- Outdoor Picker Buttons -->
+    <div v-if="isOutdoorPicker" class="picker-buttons">
+      <button class="btn btn-primary w-100 mb-2" @click="confirmCoordinate">
+        Koordinate bestätigen
+      </button>
+      <button
+          class="btn btn-secondary w-100 mb-2"
+          :disabled="outdoorAreaStore.coordinates.length === 0"
+          @click="removeCoordinate">
+        Letzte Koordinate löschen
+      </button>
+      <button
+          class="btn btn-success w-100"
+          :disabled="outdoorAreaStore.coordinates.length < 3"
+          @click="finish">
+          Fertig
+      </button>
+    </div>
+
+  <LocaleDetails v-if="showLocaleDetails && !isPicker" class="locale-card"/>
   </div>
 </template>
 
@@ -454,5 +575,42 @@ onUnmounted(() => {
   height: 100vh;
 }
 
+  .locale-card {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+  }
+
+  .locale-card.visible {
+    transform: translateY(0);
+  }
+
+  .pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    font-size: 2rem;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .picker-buttons {
+    position: absolute;
+    bottom: 20px;
+    left: 10px;
+    right: 10px;
+    z-index: 1;
+  }
+
+  .confirm-btn {
+    position: absolute;
+    bottom: 20px;
+    left: 10px;
+    right: 10px;
+    z-index: 1;
+  }
 
 </style>

@@ -1,5 +1,6 @@
 package com.example.sonnenplatzerl.controllers;
 
+import com.example.sonnenplatzerl.dtos.requestDTO.OutlineRequestDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleOutlineDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
 import com.example.sonnenplatzerl.services.LocaleService;
@@ -48,5 +49,9 @@ public class LocaleController {
     return new ResponseEntity<>(localeService.getLocaleOutlineList(idList), HttpStatus.OK);
   }
 
-
+  @PutMapping("/{localeId}/outline")
+  public ResponseEntity<Void> updateOutline(@PathVariable int localeId, @RequestBody OutlineRequestDTO outlineRequestDTO) {
+    localeService.updateOutline(localeId, outlineRequestDTO);
+    return new ResponseEntity<>(HttpStatus.OK);
+  }
 }

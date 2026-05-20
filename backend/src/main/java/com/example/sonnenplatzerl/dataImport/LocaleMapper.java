@@ -137,7 +137,17 @@ public class LocaleMapper {
         localeImportDAO.setCity(getTextOrNull(properties, "addr:city"));
         localeImportDAO.setCountry(getTextOrNull(properties, "addr:country"));
         localeImportDAO.setPostcode(getTextOrNull(properties, "addr:postcode"));
-        localeImportDAO.setStreetname(getTextOrNull(properties, "addr:street") + " " + (getTextOrNull(properties, "addr:housenumber")));
+
+        String street = getTextOrNull(properties, "addr:street");
+        String housenumber = getTextOrNull(properties, "addr:housenumber");
+        if (street != null && housenumber != null) {
+            localeImportDAO.setStreetname(street + " " + housenumber);
+        } else if (street != null) {
+            localeImportDAO.setStreetname(street);
+        } else {
+            localeImportDAO.setStreetname(null);
+        }
+
         localeImportDAO.setCuisine(getTextOrNull(properties, "cuisine"));
 
         if(feature.get("tags").get("wheelchair") != null) {
@@ -222,6 +232,8 @@ public class LocaleMapper {
         locale.setWebsiteLink(localeImportDAO.getWebsiteLink());
         locale.setEmail(localeImportDAO.getEmail());
         locale.setCategory(category);
+
+        locale.setOutline(null); // Community Feature: Outline is drawn manually!
         return locale;
     }
 }
