@@ -54,13 +54,12 @@
               id="pinName"
               placeholder="Mein Pin"
               v-model="pinName"
-              >
-              <!--
-              v-model="state.username"
-              :class="showError(r$.username)"
-              @blur="r$.username.$touch()"
-              -->
-
+          >
+          <!--
+          v-model="state.username"
+          :class="showError(r$.username)"
+          @blur="r$.username.$touch()"
+          -->
           <label for="pinName">Pin Name</label>
         </div>
         <!--
@@ -70,16 +69,18 @@
         -->
       </div>
 
+
       <!--Pin Category-->
-      <div class="form-floating mb-3">
-        <input
-            type="text"
-            class="form-control"
-            id="pinCategory"
-            placeholder="Kategorie"
-            v-model="pinCategory"
-        >
-        <label for="pinCategory">Kategorie</label>
+      <div class="form-group">
+        <label for="pinCategory">Pin Kategorie</label>
+        <select multiple class="form-control" id="pinCategory">
+          <option>-keine auswählen-</option>
+          <option>2</option>
+          <option>3</option>
+          <option>4</option>
+          <option>5</option>
+        </select>
+
         <!--
         <small style="color: red" v-for="error in passwordErrors" :key="error.$uid">
           {{ error }}
@@ -104,8 +105,6 @@
       <button type="submit" class="submit-btn btn btn-primary mb-3 w-100" :disabled="!pinCoordinates || !pinName">Speichern</button>
 
     </form>
-
-
   </div>
 </template>
 
