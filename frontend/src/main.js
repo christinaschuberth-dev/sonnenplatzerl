@@ -28,3 +28,24 @@ axios.interceptors.request.use(config => {
     }
     return config
 })
+
+//axios interceptor checks all responses from backend
+axios.interceptors.response.use(
+    response => response,   //everything ok -> let through
+    error => {              // if error -> do this
+
+        //check if public endpoint
+        const publicEndpoints = ['/api/locale', '/api/locale/outlines']
+        const isPublic = publicEndpoints.some(endpoint =>
+            error.config.url.includes(endpoint)
+        )
+
+        // log out if NOT public endpoint AND error 401 or 403
+        if (!isPublic && (error.response?.status === 401 || error.response?.status === 403)) {
+            const userStore = useUserStore()
+            userStore.logout()  // delete JWT
+            router.push('/userLogin')
+        }
+        return Promise.reject(error)
+    }
+)

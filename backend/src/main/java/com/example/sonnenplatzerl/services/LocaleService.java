@@ -1,10 +1,15 @@
 package com.example.sonnenplatzerl.services;
 
+import com.example.sonnenplatzerl.dtos.requestDTO.OutlineRequestDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleOutlineDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.mapper.LocaleMap;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.PrecisionModel;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -52,10 +57,26 @@ public class LocaleService {
   };
 
 
-  public void updateOutline(int localeId, String outlineGeoJson) {
-    Locale locale = localeRepository.findById(localeId).orElseThrow();
-    // GeoJSON String in Geometry umwandeln TODO: Hilfe, Pauline?
-    // outline setzen und speichern
-    localeRepository.save(locale);
+  public void updateOutline(int localeId, OutlineRequestDTO outlineRequestDTO) {
+    try {
+      Locale locale = localeRepository.findById(localeId).orElseThrow();
+      GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
+
+      double[][] rawCoords = outlineRequestDTO.getCoordinates()[0];
+      Coordinate[] coords = new Coordinate[rawCoords.length];
+
+      for (int i = 0; i < rawCoords.length; i++) {
+        coords[i] = new Coordinate(rawCoords[i][0], rawCoords[i][1]);
+      }
+
+      Geometry polygon = geometryFactory.createPolygon(coords);
+      polygon.setSRID(4326);
+
+      locale.setOutline(polygon);
+      localeRepository.save(locale);
+    } catch (Exception e) {
+      throw new RuntimeException("Fehler beim Konvertieren: " + e.getMessage());
+    }
+
   }
 }

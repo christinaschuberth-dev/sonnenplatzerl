@@ -44,4 +44,11 @@ public class UserController {
         return new ResponseEntity<>(userService.isFavorite(localeId), HttpStatus.OK);
     }
 
+    //save personal pin
+//    @PostMapping("/personalPin")
+//    public ResponseEntity<Void> addPersonalPin(@RequestBody PersonalPinRequestDTO personalPinRequestDTO) {
+//        userService.addPin(personalPinRequestDTO);
+//        return new ResponseEntity<>(HttpStatus.OK);
+//    }
+
 }

@@ -50,7 +50,9 @@ public class LocaleImportService {
             //dann in DTO umwandeln, in Entity umwandeln und speichern
             LocaleImportDAO localeImportDAO = localeMapper.mapNodeToDTO(feature);
             Locale locale = localeMapper.toEntity(localeImportDAO);
-            localeJpaRepository.save(locale);
+            if (locale != null) {
+                localeJpaRepository.save(locale);
+            }
 //            saved++ //testing
 //            if (saved == 1) {
 //                System.out.println("Erstes Lokal gespeichert: " + locale.getName());

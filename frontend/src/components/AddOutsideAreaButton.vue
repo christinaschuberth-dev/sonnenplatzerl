@@ -1,13 +1,17 @@
 <script setup>
   import { ref } from 'vue'
   import { useRouter } from 'vue-router'
+  import {useOutdoorAreaStore} from "@/stores/outdoorAreaStore.js";
 
-  const router = useRouter()
-  const showModal = ref(false)
+  const props = defineProps(['localeId']);
+  const outdoorAreaStore = useOutdoorAreaStore();
+  const router = useRouter();
+  const showModal = ref(false);
 
   function goToMapPicker() {
-    showModal.value = false
-    router.push({ path: '/map', query: { picker: true, mode: 'outdoor' } })
+    outdoorAreaStore.localeId = props.localeId;
+    showModal.value = false;
+    router.push({ path: '/map', query: { picker: true, mode: 'outdoor' } });
   }
 </script>
 

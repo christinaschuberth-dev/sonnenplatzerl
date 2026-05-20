@@ -339,7 +339,8 @@ onMounted(() => {
     const locale = localeStore.locales.find(l => l.localeId === localeId);
     localeStore.setSelectedLocale(locale);
     showLocaleDetails.value = true;
-    console.log(locale.category.name)
+    console.log(locale)
+    console.log('Lokal Kategorie:' + locale.category.name)
     console.log('streetname:', locale.streetname, typeof locale.streetname)
     console.log('streetname:', JSON.stringify(locale.streetname))
   })
@@ -356,14 +357,13 @@ onMounted(() => {
   //By every movement of the map do this
   map.on('moveend', async () =>{
 
-    await updateLocales();
+    if (!map.getSource('locale-data')) return  // if not loaded (otherwise console error)
 
-    map.getSource('locale-data').setData(featureCollection.value) ;
+    await updateLocales();
+    map.getSource('locale-data').setData(featureCollection.value);
 
     await getOutlines();
-
     map.getSource('outlines').setData(outlineCollection.value);
-
 
   });
 
@@ -410,7 +410,7 @@ onUnmounted(() => {
       </button>
     </div>
 
-  <LocaleDetails v-if="showLocaleDetails" class="locale-card"/>
+  <LocaleDetails v-if="showLocaleDetails && !isPicker" class="locale-card"/>
   </div>
 </template>
 

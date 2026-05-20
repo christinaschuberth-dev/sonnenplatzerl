@@ -6,21 +6,6 @@
 
   const props = defineProps(['item']);
   const weatherStore = useWeatherStore();
-
-  //ab hier: TODO: for testing-> Funktionalität bauen, dann löschen
-  const locale = {
-    name: 'Café Hawelka',
-    streetname: 'Dorotheergasse 6',
-    postcode: '1010',
-    city: 'Wien',
-    cuisine: 'Österreichisch',
-    wheelchair: true,
-    outdoorSeating: true,
-    email: 'office@hawelka.at',
-    websiteLink: 'https://hawelka.at',
-    lat: '48.2087250100687',
-    lon: '16.369876827647925'
-  }
 </script>
 
 <template>

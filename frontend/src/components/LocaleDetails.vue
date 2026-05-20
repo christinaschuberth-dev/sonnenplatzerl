@@ -13,8 +13,8 @@
   const locale = computed(() => localeStore.selectedLocale)
 
   function notNull(value) {
-    return value && value !== 'null' && value !== 'undefined'
-  }
+    return value && value !== null && value !== undefined
+  } //if value is not null and not undefined, return true
 </script>
 
 <template>
@@ -26,10 +26,10 @@
           <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
           {{ locale.categoryName }}
         </p>
-        <p class="locale-data">   <!--TODO: BORIS, HILFE!!!!-->
+        <p class="locale-data">
           <span v-if="notNull(locale.streetname)">{{ locale.streetname }}, </span>
           <span v-if="notNull(locale.postcode)">{{ locale.postcode }} </span>
-          <span v-if="notNull(locale.city)">{{ locale.city }}</span>
+          <span v-if="notNull(locale.city)">{{ ' ' }}{{ locale.city }}</span>
         </p>
         <div class="locale-data-box">
           <ul class="list-inline">
@@ -54,8 +54,8 @@
             </li>
           </ul>
         </div>
-        <GoogleMapsButton :lat="locale.lat" :lon="locale.lon" class="route-button"/>
-        <AddOutsideAreaButton />
+        <GoogleMapsButton :lat="locale.location.lat" :lon="locale.location.lng" class="route-button"/>
+        <AddOutsideAreaButton :localeId="locale.localeId"/>
         <FavoriteStatusIcon :localeId="locale.localeId"></FavoriteStatusIcon>
       </div>
     </div>

@@ -22,10 +22,16 @@ export const useOutdoorAreaStore = defineStore('outdoorArea', {
         async saveOutdoorArea() {
             try {
                 const coords = this.coordinates.map(c => [c.lng, c.lat])
-                await axios.put(`${SERVER_OUTDOOR}/${this.localeId}`, {
+
+                const geoJson = JSON.stringify({
                     type: 'Polygon',
                     coordinates: [coords]
                 })
+
+                await axios.put(`/api/locale/${this.localeId}/outline`, geoJson, {
+                    headers: { 'Content-Type': 'application/json' }
+                })
+
                 this.reset()
             } catch (err) {
                 console.error('Fehler beim Speichern:', err)

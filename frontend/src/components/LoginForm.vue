@@ -48,7 +48,7 @@ const userLoginForm = async () => {
     };
     await userStore.loginUser(user);
     if(userStore.jwt != null){
-      await router.push("/lieblingsLokale"); //weiteres auf favoriten listen pushen
+      await router.push("/favorites"); //weiteres auf favoriten listen pushen
     } else {
       loginError.value = true;
     }
