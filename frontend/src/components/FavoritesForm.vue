@@ -46,47 +46,50 @@
     <form class="column g-3 w-100 my-4 card form-card"  @submit.prevent="submitForm">
 
       <!--Pin Name-->
-      <div class="mb-3">
-        <div class="form-floating">
-          <input
-              type="text"
-              class="form-control"
-              id="pinName"
-              placeholder="Mein Pin"
-              v-model="pinName"
-          >
-          <!--
-          v-model="state.username"
-          :class="showError(r$.username)"
-          @blur="r$.username.$touch()"
-          -->
-          <label for="pinName">Pin Name</label>
-        </div>
+
+      <div class="form-floating mb-3">
+        <input
+            type="text"
+            class="form-control"
+            id="pinName"
+            placeholder="Mein Pin"
+            v-model="pinName"
+            required
+        >
+        <!--
+        v-model="state.username"
+        :class="showError(r$.username)"
+        @blur="r$.username.$touch()"
+        -->
+        <label for="pinName">Pin Name</label>
+      </div>
         <!--
         <small style="color: red" v-for="error in usernameErrors" :key="error.$uid">
           {{ error }}
         </small>
         -->
-      </div>
+
 
 
       <!--Pin Category-->
-      <div class="form-group">
-        <label for="pinCategory">Pin Kategorie</label>
-        <select multiple class="form-control" id="pinCategory">
-          <option>-keine auswählen-</option>
-          <option>2</option>
-          <option>3</option>
-          <option>4</option>
-          <option>5</option>
+      <div class="form-floating mb-3">
+        <select class="form-select" id="pinCategory" v-model="pinCategory">
+          <option value="">- keine auswählen -</option>
+          <option value="Restaurant">Restaurant</option>
+          <option value="Bar">Bar</option>
+          <option value="Pub">Pub</option>
+          <option value="Café">Café</option>
+          <option value="Gebäude">Gebäude</option>
         </select>
+        <label for="pinCategory">Pin Kategorie</label>
+      </div>
 
         <!--
         <small style="color: red" v-for="error in passwordErrors" :key="error.$uid">
           {{ error }}
         </small>
         -->
-      </div>
+
 
       <!--Pin-Koordinaten-->
       <div class="mb-3 coordinates-box">
@@ -98,6 +101,7 @@
             id="pinCoordinates"
             :value="pinCoordinates"
             disabled placeholder="Standort wählen"
+            required
         />
       </div>
 

@@ -1,5 +1,6 @@
 package com.example.sonnenplatzerl.controllers;
 
+import com.example.sonnenplatzerl.dtos.requestDTO.PersonalPinRequestDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
 import com.example.sonnenplatzerl.services.UserService;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -45,10 +46,10 @@ public class UserController {
     }
 
     //save personal pin
-//    @PostMapping("/personalPin")
-//    public ResponseEntity<Void> addPersonalPin(@RequestBody PersonalPinRequestDTO personalPinRequestDTO) {
-//        userService.addPin(personalPinRequestDTO);
-//        return new ResponseEntity<>(HttpStatus.OK);
-//    }
+    @PostMapping("/personalPin")
+    public ResponseEntity<Void> addPersonalPin(@RequestBody PersonalPinRequestDTO personalPinRequestDTO) {
+        userService.addPin(personalPinRequestDTO);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
 
 }
