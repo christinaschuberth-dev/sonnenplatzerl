@@ -15,12 +15,20 @@ import barCircleDisabled from "@/assets/icons/barCircleDisabled.png";
 
 const localeStore = useLocaleStore();
 
+const emit = defineEmits(['localeSelected', 'setInput']);
+
 const props = defineProps({
   inSunMap: {
     type: Object,
     required: true
   }
 });
+
+const selectLocale = (locale) => {
+  localeStore.setSelectedLocale(locale);
+  emit('localeSelected', locale);
+  emit('setInput', locale.name);
+}
 
 const icons = {
   pub:{
@@ -59,7 +67,10 @@ const getIcon = (locale) => {
 
 <template>
   <div class="searchHistoryContainer">
-    <div v-for="locale in localeStore.locales" :key="locale.localeId" class="d-flex mb-2 localeSearch align-items-center">
+    <div v-for="locale in localeStore.locales"
+         :key="locale.localeId"
+         class="d-flex mb-2 localeSearch align-items-center"
+         @click="selectLocale(locale)">
       <img
           v-if="getIcon(locale)"
           :src="getIcon(locale)"
@@ -83,6 +94,8 @@ const getIcon = (locale) => {
   border-bottom-right-radius: 20px;
   padding-bottom: 5px;
   background-color: #ffffff;
+  max-height: 300px;
+  overflow: auto;
 }
 
 .localeSearch{

@@ -112,3 +112,25 @@ h4{
     }
 
 }
+
+
+.btn-form{
+    background-color: #ff6d00;
+    border-radius: 5px;
+    color: white;
+    &:hover{
+        background-color: #ea6300;
+        color: white;
+
+
+
+    }
+}
+
+
+@media (min-width: 768px) {
+    .container-width{
+        max-width: 800px;
+    }
+}
+

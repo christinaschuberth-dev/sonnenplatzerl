@@ -8,11 +8,13 @@
   import FavoriteStatusIcon from "@/components/FavoriteStatusIcon.vue";
   import {computed, ref} from "vue";
   import { useRoute, useRouter } from 'vue-router';
+  import {useFavoritesStore} from "@/stores/favoritesStore.js";
 
 
   const weatherStore = useWeatherStore();
   const localeStore = useLocaleStore();
   const userStore = useUserStore();
+  const favoritesStore = useFavoritesStore();
   const router = useRouter();
 
   const isFavorite = ref(false);

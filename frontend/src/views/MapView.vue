@@ -1,11 +1,12 @@
 <script setup>
-import { ref, onMounted, onUnmounted, onBeforeMount, computed } from 'vue'
+import {ref, onMounted, onUnmounted, onBeforeMount, computed, nextTick} from 'vue'
 import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import {useLocaleStore} from "@/stores/locale.js";
 import {useNotificationStore} from "@/stores/notificationStore.js";
 import {useNewPinStore} from "@/stores/newPinStore.js";
+import {useUserStore} from "@/stores/user.js";
 
 import SearchBar from "@/components/SearchBar.vue";
 import basicPin from "@/assets/icons/basicPin.png";
@@ -26,14 +27,22 @@ import restaurantPinDisabled from "@/assets/icons/restaurantPinDisabled.png";
 import starPin from "@/assets/icons/starPinSun.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
 import LocaleDetails from "@/components/LocaleDetails.vue";
+import barPinSelected from "@/assets/icons/barPin.png";
+import pubPinSelected from "@/assets/icons/pubPin.png";
+import restaurantPinSelected from "@/assets/icons/restaurantPin.png";
+import favPinSelected from "@/assets/icons/favPin.png";
+
 import { useRoute, useRouter } from 'vue-router'
 import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
 import starPinDisabled from "@/assets/icons/starPinDisabled.png";
+import SidePanel from "@/components/SidePanel.vue";
 
 const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
 const newPinStore = useNewPinStore();
+const userStore = useUserStore();
 const mapContainer = ref(null);
+const selectedLocaleId = ref(null);
 let map = null;
 
 const route = useRoute();
@@ -49,7 +58,10 @@ const featureCollection = ref({});
 const moveMap = ref(false);
 const isPicker = computed(() => route.query.picker === 'true');
 const isOutdoorPicker = computed(() => route.query.mode === 'outdoor');
-const showLocaleDetails = ref(false)
+const showLocaleDetails = ref(false);
+const showList = ref(false);
+const searchInput = ref('');
+
 
 
 
@@ -74,7 +86,8 @@ const buildFeatureCollection = () => {
         hasOutdoor: locale.outdoorSeating,
         name: locale.name,
         city: locale.city,
-        localeId: locale.localeId
+        localeId: locale.localeId,
+        selected: locale.localeId === selectedLocaleId.value
       }
     }))
   };
@@ -83,8 +96,8 @@ const buildFeatureCollection = () => {
 }
 
 
-
 const updateLocales = async () => {
+  console.log('updatelocales')
   const bounds = map.getBounds();
 
   const boundingBoxCoor = {
@@ -96,6 +109,7 @@ const updateLocales = async () => {
 }
 
 const refreshMap = () => {
+  console.log('huh');
   if (!map.getSource('locale-data')) return;
   buildFeatureCollection();
   map.getSource('locale-data').setData(featureCollection.value);
@@ -103,6 +117,15 @@ const refreshMap = () => {
   if (shadeMap) {
     shadeMap.setDate(new Date());
   }
+}
+
+const reloadAllLocales = async () => {
+  console.log('reloadAllLocales');
+
+  await updateLocales();
+  map.getSource('locale-data').setData(featureCollection.value);
+  await getOutlines();
+  map.getSource('outlines').setData(outlineCollection.value);
 }
 
 const getOutlines = async () => {
@@ -127,7 +150,6 @@ const getOutlines = async () => {
 
 
 //Choose Location
-
 function confirmLocation(){
   const center = map.getCenter();
   newPinStore.coordinates = `${center.lat.toFixed(5)}, ${center.lng.toFixed(5)}`;
@@ -136,7 +158,6 @@ function confirmLocation(){
 
 
 //Functions for adding outdoor area
-
 function confirmCoordinate() {
   const center = map.getCenter()
   outdoorAreaStore.addCoordinate(center.lat, center.lng)
@@ -176,7 +197,7 @@ function updatePickerLine() {
   }
 }
 
-//Load maps
+//Load maps -------------------------------------------------------------------------------------
 onMounted(() => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
@@ -255,7 +276,11 @@ onMounted(() => {
       loadIcon(publicBuildingPin, 'publicBuildingPin'),
       loadIcon(restaurantPin, 'restaurantPin'),
       loadIcon(restaurantPinDark, 'restaurantPinDark'),
-      loadIcon(restaurantPinDisabled, 'restaurantPinDisabled')
+      loadIcon(restaurantPinDisabled, 'restaurantPinDisabled'),
+      loadIcon(barPinSelected, 'barPinSelected'),
+      loadIcon(pubPinSelected, 'pubPinSelected'),
+      loadIcon(restaurantPinSelected, 'restaurantPinSelected'),
+      loadIcon(favPinSelected, 'favPinSelected')
     ]);
 
     await getOutlines();
@@ -306,35 +331,47 @@ onMounted(() => {
       layout: {
         'icon-image': [
           'case',
-          // PUB
+          // PUB selected
+          ['all', ['==', ['get', 'label'], 'pub'], ['==', ['get', 'selected'], true]],
+          'pubPinSelected',
+          // PUB normal
           ['==', ['get', 'label'], 'pub'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'pubPinDisabled',
             ['==', ['get', 'inSun'], true], 'pubPin',
             'pubPinDark'
           ],
-          // BAR
+          // BAR selected
+          ['all', ['==', ['get', 'label'], 'bar'], ['==', ['get', 'selected'], true]],
+          'barPinSelected',
+          // BAR normal
           ['==', ['get', 'label'], 'bar'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'barPinDisabled',
             ['==', ['get', 'inSun'], true], 'barPin',
             'barPinDark'
           ],
-          // RESTAURANT
+          // RESTAURANT selected
+          ['all', ['==', ['get', 'label'], 'restaurant'], ['==', ['get', 'selected'], true]],
+          'restaurantPinSelected',
+          // RESTAURANT normal
           ['==', ['get', 'label'], 'restaurant'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'restaurantPinDisabled',
             ['==', ['get', 'inSun'], true], 'restaurantPin',
             'restaurantPinDark'
           ],
-          // CAFE
+          // CAFE normal (kein selected Icon vorhanden)
           ['==', ['get', 'label'], 'cafe'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'cafePinDisabled',
             ['==', ['get', 'inSun'], true], 'cafePin',
             'cafePinDark'
           ],
-          // STAR
+          // STAR selected
+          ['all', ['==', ['get', 'label'], 'star'], ['==', ['get', 'selected'], true]],
+          'favPinSelected',
+          // STAR normal
           ['==', ['get', 'label'], 'star'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'starPinDisabled',
@@ -416,26 +453,52 @@ onMounted(() => {
   //show LocaleDetails when clicking on locale symbol on map
   let clickedOnLocale = false;
 
+  // MAP CLICK --------------------------------------------------------------------------------------------
   map.on('click', 'locales', (e) => {
     clickedOnLocale = true;
+
     const localeId = e.features[0].properties.localeId;
+
     const locale = localeStore.locales.find(l => l.localeId === localeId);
+
     localeStore.setSelectedLocale(locale);
+
+    localeStore.setSearchTerm(locale.name);
+
     showLocaleDetails.value = true;
+
+    selectedLocaleId.value = localeId;
+    buildFeatureCollection();
+    map.getSource('locale-data').setData(featureCollection.value);
+
+    searchInput.value = null;
+    nextTick(() => {
+      searchInput.value = locale.name;
+    })
+
+
     console.log(locale)
     console.log('Lokal Kategorie:' + locale.category.name)
     console.log('streetname:', locale.streetname, typeof locale.streetname)
     console.log('streetname:', JSON.stringify(locale.streetname))
   });
 
+
   //hide localeDetails when clicking on any other part of the map
   map.on('click', (e) => {
-  if (clickedOnLocale) {
-    clickedOnLocale = false;
-    return;
-  }
-  showLocaleDetails.value = false
-});
+    if (clickedOnLocale) {
+      clickedOnLocale = false;
+      return;
+    }
+    selectedLocaleId.value = null;
+    buildFeatureCollection();
+    map.getSource('locale-data').setData(featureCollection.value);
+    console.log(searchInput.value, 'before null')
+    searchInput.value = null;
+    console.log(searchInput.value);
+    showLocaleDetails.value = false;
+    showList.value = false; //close the localelist when moving the map
+  });
 
 
   // MOVE - MAP ------------------------------------------------------------------------------------------
@@ -445,6 +508,8 @@ onMounted(() => {
       sw: bounds.getSouthWest(),
       ne: bounds.getNorthEast()
     };
+
+
 
     console.log(currentBounds.value);
 
@@ -474,8 +539,37 @@ onMounted(() => {
   });
 
 
+
+
 });
 
+const userProfil = () => {
+  if (userStore.jwt === null) {
+    router.push({ name: 'login' });
+    return;
+  } else {
+    router.push({name: 'lieblingsLokale'});
+  }
+};
+
+
+const handleLocaleSelected = (locale) => {
+  map.flyTo({
+    center: [locale.location.lng, locale.location.lat],
+    zoom: 17,
+    duration: 800
+  });
+  showLocaleDetails.value = true;
+  showList.value = false;
+  searchInput.value = locale.name;
+  selectedLocaleId.value = locale.localeId;
+  buildFeatureCollection();
+  map.getSource('locale-data').setData(featureCollection.value);
+};
+
+const closeDetails = () => {
+  showLocaleDetails.value = false;
+}
 
 
 onUnmounted(() => {
@@ -494,13 +588,29 @@ onUnmounted(() => {
         <SearchBar
             :boundingBox="currentBounds"
             @localesUpdated="refreshMap"
+            @reloadLocales="reloadAllLocales"
             @inputValue="handleInputValue"
+            @closeDetails="showLocaleDetails = false"
+            @updateShowList="showList = $event"
+            :inputValue="searchInput"
+            :showDetails="showLocaleDetails"
+            :showList="showList"
             :inSunMap="inSunMap"/>
+
       </div>
       <div class="searchOverlayUser">
-        <button  class="btn btn-transparent"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
+        <button  class="btn btn-transparent" @click="userProfil"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
       </div>
     </div>
+
+    <SidePanel
+        v-if="!isPicker"
+        :showDetails="showLocaleDetails"
+        :showList="showList"
+        :inSunMap="inSunMap"
+        @setInput="searchInput = $event"
+        @localeSelected="handleLocaleSelected"
+    />
 
     <!-- Pin for both Picker Modi -->
     <div v-if="isPicker" class="pin">📍</div>
@@ -531,36 +641,34 @@ onUnmounted(() => {
       </button>
     </div>
 
-  <LocaleDetails v-if="showLocaleDetails && !isPicker" class="locale-card"/>
   </div>
 </template>
 
 <style scoped>
+
+
 .searchOverlay {
   position: absolute;
   top: 15px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 2rem;
   z-index: 10;
-  width: 90%;
-  max-width: 100vw;
-
+  max-width: 530px;
+  width: calc(100% - 5rem);
 }
 
-.btn-search{
-  width: 16rem;
-}
 
 .searchOverlayUser {
   position: absolute;
   top: 20px;
-  left: 50%;
-  transform: translateX(48%);
+  right: 2rem;
+  left: unset;
+  transform: none;
   z-index: 10;
-  width: 90%;
   max-width: 100vw;
 
 }
+
+
 
 .map-container {
   width: 100%;
@@ -575,17 +683,6 @@ onUnmounted(() => {
   height: 100vh;
 }
 
-  .locale-card {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 1;
-  }
-
-  .locale-card.visible {
-    transform: translateY(0);
-  }
 
   .pin {
     position: absolute;
@@ -612,5 +709,22 @@ onUnmounted(() => {
     right: 10px;
     z-index: 1;
   }
+
+
+
+@media (max-width: 767px) {
+  .searchOverlay {
+    left: 0.5rem;
+    width: calc(100% - 5rem);
+  }
+
+  .searchOverlayUser {
+    top: 15px;
+    right: 0rem;
+    left: unset;
+    transform: none;
+    width: auto;
+  }
+}
 
 </style>

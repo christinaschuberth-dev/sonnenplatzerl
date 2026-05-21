@@ -8,6 +8,7 @@ export const useLocaleStore = defineStore('locales', {
     outlines: [],
     selectedLocale: null,
     currentBounds: null,
+    searchTerm: '',
     error: null
   }),
 
@@ -68,6 +69,9 @@ export const useLocaleStore = defineStore('locales', {
     },
     setSelectedLocale(locale) {
       this.selectedLocale = locale;
+    },
+    setSearchTerm(term){
+      this.searchTerm = term;
     }
   }
 })
