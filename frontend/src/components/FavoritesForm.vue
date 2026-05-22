@@ -23,15 +23,28 @@
     newPinStore.coordinates = null;
 
     navigator.geolocation.getCurrentPosition((position) => {
-      const { latitude, longitude } = position.coords;
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
       pinCoordinates.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
       newPinStore.coordinates = pinCoordinates.value;
     });
   }
 
   async function submitForm() {
+
+    //pinCategoryName setzen:
+    const categoryMap = {
+      'Restaurant': 'restaurant',
+      'Bar': 'bar',
+      'Pub': 'pub',
+      'Café': 'cafe',
+      'Gebäude': 'public_building'
+    }
+
+
+
     newPinStore.name = pinName.value;
-    newPinStore.category = pinCategory.value;
+    newPinStore.category = categoryMap[pinCategory.value];
     await newPinStore.savePin();
     newPinStore.name = '';
     newPinStore.category = '';
@@ -46,46 +59,50 @@
     <form class="column g-3 w-100 my-4 card form-card"  @submit.prevent="submitForm">
 
       <!--Pin Name-->
-      <div class="mb-3">
-        <div class="form-floating">
-          <input
-              type="text"
-              class="form-control"
-              id="pinName"
-              placeholder="Mein Pin"
-              v-model="pinName"
-              >
-              <!--
-              v-model="state.username"
-              :class="showError(r$.username)"
-              @blur="r$.username.$touch()"
-              -->
 
-          <label for="pinName">Pin Name</label>
-        </div>
+      <div class="form-floating mb-3">
+        <input
+            type="text"
+            class="form-control"
+            id="pinName"
+            placeholder="Mein Pin"
+            v-model="pinName"
+            required
+        >
+        <!--
+        v-model="state.username"
+        :class="showError(r$.username)"
+        @blur="r$.username.$touch()"
+        -->
+        <label for="pinName">Pin Name</label>
+      </div>
         <!--
         <small style="color: red" v-for="error in usernameErrors" :key="error.$uid">
           {{ error }}
         </small>
         -->
-      </div>
+
+
 
       <!--Pin Category-->
       <div class="form-floating mb-3">
-        <input
-            type="text"
-            class="form-control"
-            id="pinCategory"
-            placeholder="Kategorie"
-            v-model="pinCategory"
-        >
-        <label for="pinCategory">Kategorie</label>
+        <select class="form-select" id="pinCategory" v-model="pinCategory">
+          <option value="">- keine auswählen -</option>
+          <option value="Restaurant">Restaurant</option>
+          <option value="Bar">Bar</option>
+          <option value="Pub">Pub</option>
+          <option value="Café">Café</option>
+          <option value="Gebäude">Gebäude</option>
+        </select>
+        <label for="pinCategory">Pin Kategorie</label>
+      </div>
+
         <!--
         <small style="color: red" v-for="error in passwordErrors" :key="error.$uid">
           {{ error }}
         </small>
         -->
-      </div>
+
 
       <!--Pin-Koordinaten-->
       <div class="mb-3 coordinates-box">
@@ -97,6 +114,7 @@
             id="pinCoordinates"
             :value="pinCoordinates"
             disabled placeholder="Standort wählen"
+            required
         />
       </div>
 
@@ -104,8 +122,6 @@
       <button type="submit" class="submit-btn btn btn-primary mb-3 w-100" :disabled="!pinCoordinates || !pinName">Speichern</button>
 
     </form>
-
-
   </div>
 </template>
 

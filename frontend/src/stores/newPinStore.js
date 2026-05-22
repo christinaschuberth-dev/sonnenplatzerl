@@ -8,13 +8,13 @@ export const useNewPinStore = defineStore('newPin', {
         coordinates: null
     }),
     actions: {
-        async savePin() {   //TODO: ANPASSEN AN BACKEND
+        async savePin() {
             const [lat, lng] = this.coordinates.split(', ');
-            await axios.post('http://localhost:8080/api/pins', {
-                name: this.name,
-                category: this.category,
-                latitude: lat,
-                longitude: lng
+            await axios.post('/api/user/personalPin', {
+                pinName: this.name,
+                categoryName: this.category,
+                lat: parseFloat(lat),
+                lng: parseFloat(lng)
             });
         }
     }

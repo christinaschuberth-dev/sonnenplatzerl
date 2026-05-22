@@ -98,7 +98,9 @@ const buildFeatureCollection = () => {
 
 
 const updateLocales = async () => {
-  console.log('updatelocales')
+  if(!map){ //in case user leaves page before map is fully loaded, this prevents error in console
+    return;
+  }
   const bounds = map.getBounds();
 
   const boundingBoxCoor = {
@@ -110,7 +112,6 @@ const updateLocales = async () => {
 }
 
 const refreshMap = () => {
-  console.log('huh');
   if (!map.getSource('locale-data')) return;
   buildFeatureCollection();
   map.getSource('locale-data').setData(featureCollection.value);
@@ -151,6 +152,7 @@ const getOutlines = async () => {
 
 
 //Choose Location
+
 function confirmLocation(){
   const center = map.getCenter();
   newPinStore.coordinates = `${center.lat.toFixed(5)}, ${center.lng.toFixed(5)}`;
@@ -159,21 +161,22 @@ function confirmLocation(){
 
 
 //Functions for adding outdoor area
+
 function confirmCoordinate() {
-  const center = map.getCenter()
-  outdoorAreaStore.addCoordinate(center.lat, center.lng)
-  updatePickerLine()
+  const center = map.getCenter();
+  outdoorAreaStore.addCoordinate(center.lat, center.lng);
+  updatePickerLine();
 }
 
 function removeCoordinate() {
-  outdoorAreaStore.removeLastCoordinate()
-  updatePickerLine()
+  outdoorAreaStore.removeLastCoordinate();
+  updatePickerLine();
 }
 
 async function finish() {
-  const coords = outdoorAreaStore.coordinates
+  const coords = outdoorAreaStore.coordinates;
   if (coords[0].lat !== coords[coords.length - 1].lat) {
-    outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng)
+    outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng);
   }
   await outdoorAreaStore.saveOutdoorArea()
   router.push('/')
@@ -333,20 +336,18 @@ onMounted(() => {
       layout: {
         'icon-image': [
           'case',
-          // PUB selected
+          // PUB
           ['all', ['==', ['get', 'label'], 'pub'], ['==', ['get', 'selected'], true]],
           'pubPinSelected',
-          // PUB normal
           ['==', ['get', 'label'], 'pub'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'pubPinDisabled',
             ['==', ['get', 'inSun'], true], 'pubPin',
             'pubPinDark'
           ],
-          // BAR selected
+          // BAR
           ['all', ['==', ['get', 'label'], 'bar'], ['==', ['get', 'selected'], true]],
           'barPinSelected',
-          // BAR normal
           ['==', ['get', 'label'], 'bar'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'barPinDisabled',

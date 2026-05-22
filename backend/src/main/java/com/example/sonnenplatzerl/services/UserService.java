@@ -1,11 +1,15 @@
 package com.example.sonnenplatzerl.services;
 
 
+import com.example.sonnenplatzerl.dtos.requestDTO.PersonalPinRequestDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
 import com.example.sonnenplatzerl.entities.Locale;
+import com.example.sonnenplatzerl.entities.PersonalPin;
 import com.example.sonnenplatzerl.entities.User;
 import com.example.sonnenplatzerl.mapper.LocaleMap;
+import com.example.sonnenplatzerl.mapper.PersonalPinMap;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
+import com.example.sonnenplatzerl.repositories.PersonalPinJpaRepository;
 import com.example.sonnenplatzerl.repositories.UserRepository;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -17,12 +21,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final LocaleJpaRepository localeRepository;
+    private final PersonalPinJpaRepository personalPinJpaRepository;
     private final LocaleMap localeMapper;
+    private final PersonalPinMap personalPinMapper;
 
-    public UserService(UserRepository userRepository, LocaleJpaRepository localeRepository, LocaleMap localeMapper) {
+    public UserService(UserRepository userRepository, LocaleJpaRepository localeRepository, PersonalPinJpaRepository personalPinJpaRepository, LocaleMap localeMapper, PersonalPinMap personalPinMapper) {
         this.userRepository = userRepository;
         this.localeRepository = localeRepository;
+        this.personalPinJpaRepository = personalPinJpaRepository;
         this.localeMapper = localeMapper;
+        this.personalPinMapper = personalPinMapper;
     }
 
     private User getCurrentUser() {
@@ -53,6 +61,12 @@ public class UserService {
         return getCurrentUser().getFavLocales()
                 .stream()
                 .anyMatch(l -> l.getLocaleId() == localeId);
+    }
+
+    public void addPin (PersonalPinRequestDTO personalPinRequestDTO) {
+        User user = getCurrentUser();
+        PersonalPin newPin = personalPinMapper.convertToPersonalPin(personalPinRequestDTO, user);
+        personalPinJpaRepository.save(newPin);
     }
 }
 
