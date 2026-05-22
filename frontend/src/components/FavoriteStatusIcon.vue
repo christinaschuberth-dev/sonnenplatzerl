@@ -31,14 +31,14 @@ async function toggleFavorite() {
   <img
       class= "favorite-status-icon"
       v-if="favoritesStore.isFavorite === false"
-      src="@/assets/favoriteIcon.svg"
+      src="@/assets/icons/heartEmpty.png"
       alt="Symbol zum Favoriten Hinzufügen"
       @click="toggleFavorite"
   >
   <img
       class= "favorite-status-icon"
       v-else-if="favoritesStore.isFavorite === true"
-      src="@/assets/brokenHeartIcon.svg"
+      src="@/assets/icons/heartFull.png"
       alt="Symbol zum Favoriten entfernen"
       @click="toggleFavorite"
   >
@@ -46,10 +46,10 @@ async function toggleFavorite() {
 
 <style scoped>
   .favorite-status-icon {
-    width: 35px;
-    height: auto;
-    position: absolute;
-    right: 0.8rem;
-    top: 0.8rem;
+    width: 25px;
+    height: 25px;
+    &:hover{
+      cursor: pointer;
+    }
   }
 </style>

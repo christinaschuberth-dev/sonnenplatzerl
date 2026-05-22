@@ -188,6 +188,11 @@ const confirmSearch = () => {
 
   .search-container {
     width: 19rem;
+
+  }
+
+  .search-open{
+    border-radius: 50px;
   }
 }
 

@@ -15,7 +15,7 @@ const props = defineProps({
 <template>
   <!-- Desktop -->
     <div class="desktop-panel" v-if="(showDetails || showList)">
-      <LocaleDetails v-if="showDetails" />
+      <LocaleDetails v-if="showDetails" :inSunMap="props.inSunMap"/>
       <LocalList v-else-if="showList" :inSunMap="props.inSunMap"
                  @localeSelected="emit('localeSelected', $event)"
                  @setInput="emit('setInput', $event)"/>
@@ -25,7 +25,7 @@ const props = defineProps({
   <!-- Mobile -->
   <div class="mobile-panel" :class="{ 'panel-open': showDetails || showList }">
     <div class="drag-handle"></div>
-    <LocaleDetails v-if="showDetails" />
+    <LocaleDetails v-if="showDetails" :inSunMap="props.inSunMap"/>
     <LocalList v-else-if="showList" :inSunMap="props.inSunMap"
                @localeSelected="emit('localeSelected', $event)"
                @setInput="emit('setInput', $event)"/>

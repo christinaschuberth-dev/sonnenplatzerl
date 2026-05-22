@@ -27,10 +27,11 @@ import restaurantPinDisabled from "@/assets/icons/restaurantPinDisabled.png";
 import starPin from "@/assets/icons/starPinSun.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
 import LocaleDetails from "@/components/LocaleDetails.vue";
-import barPinSelected from "@/assets/icons/barPin.png";
-import pubPinSelected from "@/assets/icons/pubPin.png";
-import restaurantPinSelected from "@/assets/icons/restaurantPin.png";
-import favPinSelected from "@/assets/icons/favPin.png";
+import barPinSelected from "@/assets/icons/barPinSelected.png";
+import pubPinSelected from "@/assets/icons/pubPinSelected.png";
+import restaurantPinSelected from "@/assets/icons/restaurantPinSelected.png";
+import starPinSelected from "@/assets/icons/starPinSelected.png";
+import cafePinSelected from "@/assets/icons/cafePinSelected.png";
 
 import { useRoute, useRouter } from 'vue-router'
 import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
@@ -280,7 +281,8 @@ onMounted(() => {
       loadIcon(barPinSelected, 'barPinSelected'),
       loadIcon(pubPinSelected, 'pubPinSelected'),
       loadIcon(restaurantPinSelected, 'restaurantPinSelected'),
-      loadIcon(favPinSelected, 'favPinSelected')
+      loadIcon(starPinSelected, 'starPinSelected'),
+      loadIcon(cafePinSelected, 'cafePinSelected')
     ]);
 
     await getOutlines();
@@ -351,27 +353,27 @@ onMounted(() => {
             ['==', ['get', 'inSun'], true], 'barPin',
             'barPinDark'
           ],
-          // RESTAURANT selected
+          // RESTAURANT
           ['all', ['==', ['get', 'label'], 'restaurant'], ['==', ['get', 'selected'], true]],
           'restaurantPinSelected',
-          // RESTAURANT normal
           ['==', ['get', 'label'], 'restaurant'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'restaurantPinDisabled',
             ['==', ['get', 'inSun'], true], 'restaurantPin',
             'restaurantPinDark'
           ],
-          // CAFE normal (kein selected Icon vorhanden)
+          // CAFE
+          ['all', ['==', ['get', 'label'], 'cafe'], ['==', ['get', 'selected'], true]],
+          'cafePinSelected',
           ['==', ['get', 'label'], 'cafe'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'cafePinDisabled',
             ['==', ['get', 'inSun'], true], 'cafePin',
             'cafePinDark'
           ],
-          // STAR selected
+          // STAR
           ['all', ['==', ['get', 'label'], 'star'], ['==', ['get', 'selected'], true]],
-          'favPinSelected',
-          // STAR normal
+          'starPinSelected',
           ['==', ['get', 'label'], 'star'],
           ['case',
             ['==', ['get', 'hasOutdoor'], false], 'starPinDisabled',
