@@ -85,6 +85,9 @@ const buildFeatureCollection = () => {
 
 
 const updateLocales = async () => {
+  if(!map){ //in case user leaves page before map is fully loaded, this prevents error in console
+    return;
+  }
   const bounds = map.getBounds();
 
   const boundingBoxCoor = {
@@ -138,20 +141,20 @@ function confirmLocation(){
 //Functions for adding outdoor area
 
 function confirmCoordinate() {
-  const center = map.getCenter()
-  outdoorAreaStore.addCoordinate(center.lat, center.lng)
-  updatePickerLine()
+  const center = map.getCenter();
+  outdoorAreaStore.addCoordinate(center.lat, center.lng);
+  updatePickerLine();
 }
 
 function removeCoordinate() {
-  outdoorAreaStore.removeLastCoordinate()
-  updatePickerLine()
+  outdoorAreaStore.removeLastCoordinate();
+  updatePickerLine();
 }
 
 async function finish() {
-  const coords = outdoorAreaStore.coordinates
+  const coords = outdoorAreaStore.coordinates;
   if (coords[0].lat !== coords[coords.length - 1].lat) {
-    outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng)
+    outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng);
   }
   await outdoorAreaStore.saveOutdoorArea()
   router.push('/')

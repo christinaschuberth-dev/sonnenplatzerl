@@ -23,15 +23,28 @@
     newPinStore.coordinates = null;
 
     navigator.geolocation.getCurrentPosition((position) => {
-      const { latitude, longitude } = position.coords;
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
       pinCoordinates.value = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
       newPinStore.coordinates = pinCoordinates.value;
     });
   }
 
   async function submitForm() {
+
+    //pinCategoryName setzen:
+    const categoryMap = {
+      'Restaurant': 'restaurant',
+      'Bar': 'bar',
+      'Pub': 'pub',
+      'Café': 'cafe',
+      'Gebäude': 'public_building'
+    }
+
+
+
     newPinStore.name = pinName.value;
-    newPinStore.category = pinCategory.value;
+    newPinStore.category = categoryMap[pinCategory.value];
     await newPinStore.savePin();
     newPinStore.name = '';
     newPinStore.category = '';
