@@ -2,7 +2,7 @@
 import LocaleDetails from "@/components/LocaleDetails.vue";
 import LocalList from "@/components/LocalList.vue";
 
-const emit = defineEmits(['localeSelected', 'setInput']);
+const emit = defineEmits(['localeSelected', 'setInput', 'refreshMap', 'zoomTo']);
 
 const props = defineProps({
   showDetails: Boolean,
@@ -15,7 +15,7 @@ const props = defineProps({
 <template>
   <!-- Desktop -->
     <div class="desktop-panel" v-if="(showDetails || showList)">
-      <LocaleDetails v-if="showDetails" :inSunMap="props.inSunMap"/>
+      <LocaleDetails v-if="showDetails" :inSunMap="props.inSunMap" @zoomTo="emit('zoomTo', $event)"/>
       <LocalList v-else-if="showList" :inSunMap="props.inSunMap"
                  @localeSelected="emit('localeSelected', $event)"
                  @setInput="emit('setInput', $event)"/>
@@ -25,7 +25,10 @@ const props = defineProps({
   <!-- Mobile -->
   <div class="mobile-panel" :class="{ 'panel-open': showDetails || showList }">
     <div class="drag-handle"></div>
-    <LocaleDetails v-if="showDetails" :inSunMap="props.inSunMap"/>
+    <LocaleDetails v-if="showDetails"
+                   :inSunMap="props.inSunMap"
+                   @zoomTo="emit('zoomTo', $event)"
+                   @refreshMap="emit('refreshMap')"/>
     <LocalList v-else-if="showList" :inSunMap="props.inSunMap"
                @localeSelected="emit('localeSelected', $event)"
                @setInput="emit('setInput', $event)"/>

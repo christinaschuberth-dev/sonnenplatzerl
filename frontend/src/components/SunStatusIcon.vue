@@ -17,8 +17,8 @@ import starCircleDisabled from "@/assets/icons/starCircleDisabled.png";
 import { computed } from "vue";
 
 const props = defineProps({
-  category: String,   // 'bar' | 'pub' | 'cafe' | 'restaurant' | 'star' | ...
-  inSun: {            // true = sun, false = shade, null/undefined = no outdoor
+  category: String,
+  inSun: {
     type: Boolean,
     default: null
   },
@@ -40,7 +40,7 @@ const pinMap = {
 
 const icon = computed(() => {
   const pins = pinMap[props.category?.toLowerCase()];
-  if (!pins) return basicPin;
+ //if (!pins) return basicPin;
   if (!props.hasOutdoor) return pins.disabled;
   return props.inSun ? pins.sun : pins.dark;
 });

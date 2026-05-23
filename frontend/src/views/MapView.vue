@@ -1,5 +1,5 @@
 <script setup>
-import {ref, onMounted, onUnmounted, onBeforeMount, computed, nextTick} from 'vue'
+import {ref, onMounted, onUnmounted, onBeforeMount, computed, watch, nextTick} from 'vue'
 import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
@@ -7,6 +7,9 @@ import {useLocaleStore} from "@/stores/locale.js";
 import {useNotificationStore} from "@/stores/notificationStore.js";
 import {useNewPinStore} from "@/stores/newPinStore.js";
 import {useUserStore} from "@/stores/user.js";
+import { useRoute, useRouter } from 'vue-router'
+import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
+import {useFavoritesStore} from "@/stores/favoritesStore.js";
 
 import SearchBar from "@/components/SearchBar.vue";
 import basicPin from "@/assets/icons/basicPin.png";
@@ -26,31 +29,36 @@ import restaurantPinDark from "@/assets/icons/restaurantPinDark.png";
 import restaurantPinDisabled from "@/assets/icons/restaurantPinDisabled.png";
 import starPin from "@/assets/icons/starPinSun.png";
 import starPinDark from "@/assets/icons/starPinDark.png";
-import LocaleDetails from "@/components/LocaleDetails.vue";
 import barPinSelected from "@/assets/icons/barPinSelected.png";
 import pubPinSelected from "@/assets/icons/pubPinSelected.png";
 import restaurantPinSelected from "@/assets/icons/restaurantPinSelected.png";
 import starPinSelected from "@/assets/icons/starPinSelected.png";
 import cafePinSelected from "@/assets/icons/cafePinSelected.png";
-
-import { useRoute, useRouter } from 'vue-router'
-import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
 import starPinDisabled from "@/assets/icons/starPinDisabled.png";
 import SidePanel from "@/components/SidePanel.vue";
+import infoIcon from "@/assets/icons/info.png";
+import checkIcon from "@/assets/icons/check.png";
+import deleteIcon from "@/assets/icons/delete.png";
+import finishFlagIcon from "@/assets/icons/finish.png";
 
 const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
 const newPinStore = useNewPinStore();
 const userStore = useUserStore();
+const localeStore = useLocaleStore();
+const favoritesStore = useFavoritesStore();
+
+
+const route = useRoute();
+const router = useRouter();
+
+
 const mapContainer = ref(null);
 const selectedLocaleId = ref(null);
 let map = null;
 
-const route = useRoute();
-const router = useRouter();
 const outlineCollection = ref();
 const mapFailed = ref(false);
-const localeStore = useLocaleStore();
 let shadeMap = null;
 const currentBounds = ref(null);
 const currentCategory = ref('');
@@ -62,8 +70,6 @@ const isOutdoorPicker = computed(() => route.query.mode === 'outdoor');
 const showLocaleDetails = ref(false);
 const showList = ref(false);
 const searchInput = ref('');
-
-
 
 
 
@@ -88,7 +94,8 @@ const buildFeatureCollection = () => {
         name: locale.name,
         city: locale.city,
         localeId: locale.localeId,
-        selected: locale.localeId === selectedLocaleId.value
+        selected: locale.localeId === selectedLocaleId.value,
+        isFavorite: favoritesStore.isFavorite(locale.localeId)
       }
     }))
   };
@@ -202,7 +209,7 @@ function updatePickerLine() {
 }
 
 //Load maps -------------------------------------------------------------------------------------
-onMounted(() => {
+onMounted(async () => {
   mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN
 
   if (!mapboxgl.supported()) {
@@ -231,11 +238,24 @@ onMounted(() => {
         'Versuchen Sie, die App in einem anderen Browser zu verwenden.');
   }
 
+  if (userStore.jwt !== null){
+    await favoritesStore.getFavorites();
+  }
+
   //One time when the map loads
   // ON LOAD --------------------------------------------------------------------------------------------
   map.on('load', async () => {
 
     await updateLocales();
+
+    const lat = parseFloat(route.query.lat);
+    const lng = parseFloat(route.query.lng);
+    if (isOutdoorPicker.value && !isNaN(lat) && !isNaN(lng)) {
+      map.jumpTo({
+        center: [lng, lat],
+        zoom: 19
+      });
+    }
 
     const bounds = map.getBounds();
     currentBounds.value = {
@@ -336,6 +356,13 @@ onMounted(() => {
       layout: {
         'icon-image': [
           'case',
+          // FAVORIT
+          ['==', ['get', 'isFavorite'], true],
+          ['case',
+            ['==', ['get', 'selected'], true], 'starPinSelected',
+            ['==', ['get', 'inSun'], true], 'starPin',
+            'starPinDark'
+          ],
           // PUB
           ['all', ['==', ['get', 'label'], 'pub'], ['==', ['get', 'selected'], true]],
           'pubPinSelected',
@@ -371,15 +398,6 @@ onMounted(() => {
             ['==', ['get', 'hasOutdoor'], false], 'cafePinDisabled',
             ['==', ['get', 'inSun'], true], 'cafePin',
             'cafePinDark'
-          ],
-          // STAR
-          ['all', ['==', ['get', 'label'], 'star'], ['==', ['get', 'selected'], true]],
-          'starPinSelected',
-          ['==', ['get', 'label'], 'star'],
-          ['case',
-            ['==', ['get', 'hasOutdoor'], false], 'starPinDisabled',
-            ['==', ['get', 'inSun'], true], 'starPin',
-            'starPinDark'
           ],
           'basicPin'
         ],
@@ -451,7 +469,7 @@ onMounted(() => {
       showUserHeading: true
     });
 
-  map.addControl(geolocate);
+  map.addControl(geolocate, 'bottom-left');
 
   //show LocaleDetails when clicking on locale symbol on map
   let clickedOnLocale = false;
@@ -572,8 +590,27 @@ const handleLocaleSelected = (locale) => {
 
 const closeDetails = () => {
   showLocaleDetails.value = false;
+  selectedLocaleId.value = null;
+  buildFeatureCollection();
+  if (map) {
+    map.getSource('locale-data').setData(featureCollection.value);
+  }
 }
 
+function cancelOutdoorPicker() {
+  outdoorAreaStore.coordinates = [];
+  router.push({ path: '/map' });
+}
+
+
+watch(isOutdoorPicker, (val) => {
+  if (!val && localeStore.selectedLocale) {
+    showLocaleDetails.value = true;
+    selectedLocaleId.value = localeStore.selectedLocale.localeId;
+    buildFeatureCollection();
+    if (map) map.getSource('locale-data')?.setData(featureCollection.value);
+  }
+});
 
 onUnmounted(() => {
   map?.remove();
@@ -593,7 +630,7 @@ onUnmounted(() => {
             @localesUpdated="refreshMap"
             @reloadLocales="reloadAllLocales"
             @inputValue="handleInputValue"
-            @closeDetails="showLocaleDetails = false"
+            @closeDetails="closeDetails"
             @updateShowList="showList = $event"
             :inputValue="searchInput"
             :showDetails="showLocaleDetails"
@@ -607,12 +644,14 @@ onUnmounted(() => {
     </div>
 
     <SidePanel
-        v-if="!isPicker"
+        v-if="!isPicker || (isOutdoorPicker && showLocaleDetails)"
         :showDetails="showLocaleDetails"
         :showList="showList"
         :inSunMap="inSunMap"
         @setInput="searchInput = $event"
         @localeSelected="handleLocaleSelected"
+        @zoomTo="({ lat, lng }) => map.flyTo({ center: [lng, lat], zoom: 19, duration: 800 })"
+        @refreshMap="() => { buildFeatureCollection(); map.getSource('locale-data').setData(featureCollection.value); }"
     />
 
     <!-- Pin for both Picker Modi -->
@@ -625,23 +664,58 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- Outdoor Picker Buttons -->
+    <!-- Outdoor Picker Buttons --------------------------------------->
     <div v-if="isOutdoorPicker" class="picker-buttons">
-      <button class="btn btn-primary w-100 mb-2" @click="confirmCoordinate">
+      <div class="d-flex align-items-center gap-3">
+        <div class="circleImg"><img :src="basicPin" class="imgPolygonDraw" /></div>
+        <div class="d-flex flex-column">
+          <div><h5>Koordinate erfassen</h5></div>
+          <div><p class="info-text">Der Pin markiert deinen aktuellen Punkt für das Polygon</p></div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 info-container">
+        <div><img :src="infoIcon" class="infoImg"/></div>
+        <div class="d-flex flex-column">
+          <div><p class="bold-p"><b>Karte verschieben, um weitere Punkte anzugeben.</b></p></div>
+          <div><p class="info-text">Jeder bestätigte Punkt wird mit einer Linie verbunden.</p></div>
+        </div>
+      </div>
+
+
+      <button class="d-flex align-items-center justify-content-center gap-2 mt-2 btn btn-drawPolygon text-white w-100 mb-2" @click="confirmCoordinate">
+        <span class="material-symbols-rounded">
+        check
+        </span>
         Koordinate bestätigen
       </button>
-      <button
-          class="btn btn-secondary w-100 mb-2"
-          :disabled="outdoorAreaStore.coordinates.length === 0"
-          @click="removeCoordinate">
-        Letzte Koordinate löschen
-      </button>
-      <button
-          class="btn btn-success w-100"
-          :disabled="outdoorAreaStore.coordinates.length < 3"
-          @click="finish">
+      <div class="d-flex w-100 justify-content-between">
+        <button
+            class="btn  btn-drawPolygon outline text-red w-auto  mb-2 d-flex gap-2 align-items-center justify-content-center"
+            :disabled="outdoorAreaStore.coordinates.length === 0"
+            @click="removeCoordinate">
+          <span class="material-symbols-rounded redIcon">delete</span>
+          Letzte Koordinate löschen
+        </button>
+        <button
+            class="btn btn-drawPolygon outline w-auto mb-2 d-flex gap-2 align-items-center justify-content-center"
+            :disabled="outdoorAreaStore.coordinates.length < 3"
+            @click="finish">
+          <span class="material-symbols-rounded blackIcon">
+          flag
+          </span>
           Fertig
-      </button>
+        </button>
+      </div>
+      <div>
+        <button @click="cancelOutdoorPicker" class="btn btn-drawPolygon outline w-100 d-flex align-items-center justify-content-center">
+          <span class="material-symbols-rounded blackIcon">
+          close
+          </span>
+          Aktivität abbrechen
+        </button>
+      </div>
+
     </div>
 
   </div>
@@ -649,6 +723,77 @@ onUnmounted(() => {
 
 <style scoped>
 
+.material-symbols-rounded {
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.redIcon{
+  color: #c20000;
+
+}
+.blackIcon{
+  color: #000000;
+
+}
+
+.btn-drawPolygon{
+  border-radius: 0.5rem;
+  background-color: rgba(255, 109, 0, 0.8);
+  padding: 0.8rem 2rem;
+  color: #000000;
+  &:hover{
+    background-color: rgb(255, 109, 0);
+
+  }
+
+}
+
+.outline{
+  background-color: rgba(255, 109, 0, 0);
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  &:hover{
+    background-color: rgba(128, 128, 128, 0.2);
+  }
+}
+
+.text-red{
+  color: #c20000;
+}
+
+.text-white{
+  color: #ffffff;
+}
+
+
+
+.info-text{
+  color: #515151;
+  margin-bottom: 0;
+}
+
+.bold-p{
+  margin-bottom: 0.2rem;
+}
+.info-container{
+  background-color: rgba(255, 109, 0, 0.12);
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-top: 1rem;
+}
+.infoImg{
+  height: 18px;
+}
+.circleImg{
+  padding: 5px;
+  background-color: rgba(255, 109, 0, 0.33);
+  border-radius: 50px;
+}
+
+.imgPolygonDraw{
+  height: 40px;
+}
 
 .searchOverlay {
   position: absolute;
@@ -699,9 +844,14 @@ onUnmounted(() => {
 
   .picker-buttons {
     position: absolute;
-    bottom: 20px;
-    left: 10px;
+    bottom: 5rem;
+    left: 2rem;
     right: 10px;
+    max-width: 32rem;
+    background-color: rgb(255, 255, 255);
+    padding: 2rem 2rem;
+    border-radius: 2rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     z-index: 1;
   }
 

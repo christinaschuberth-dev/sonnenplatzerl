@@ -17,6 +17,9 @@
     }
   });
 
+  const emit = defineEmits(['zoomTo', 'refreshMap']);
+
+
   const localeStore = useLocaleStore();
   const userStore = useUserStore();
   const favoritesStore = useFavoritesStore();
@@ -42,11 +45,7 @@
       router.push({ name: 'login' });
       return;
     }
-    if (favoritesStore.isFavorite) {
-      await favoritesStore.removeFavorite(locale.value.localeId);
-    } else {
-      await favoritesStore.addFavorite(locale.value.localeId);
-    }
+    emit('refreshMap');
   };
 </script>
 
@@ -55,9 +54,12 @@
     <div class="card">
       <div class="card-body">
 
-        <div class="d-flex justify-content-between">
-          <h3> {{locale.name }}</h3>
-          <FavoriteStatusIcon @change="favAccess" :localeId="locale.localeId"/>
+        <div class="d-flex justify-content-between align-items-start m-0 mb-2">
+          <h3 class=" pe-2"> {{locale.name }}</h3>
+          <FavoriteStatusIcon
+              @change="favAccess"
+              @refreshMap="locale.localeId"
+              :localeId="locale.localeId"/>
         </div>
          <div class="d-flex gap-2 align-items-center">
             <SunStatusIcon
@@ -69,7 +71,7 @@
           </div>
 
 
-        <p class="locale-data ps-3 mt-2">
+        <p class="locale-data ps-3 mt-4">
           <span v-if="notNull(locale.streetname)">{{ locale.streetname }}, </span>
           <span v-if="notNull(locale.postcode)">{{ locale.postcode }} </span>
           <span v-if="notNull(locale.city)">{{ ' ' }}{{ locale.city }}</span>
@@ -96,7 +98,12 @@
 
         <div class="d-flex button-container justify-content-between">
           <GoogleMapsButton :lat="locale.location.lat" :lon="locale.location.lng" class="route-button"/>
-          <AddOutsideAreaButton :localeId="locale.localeId"/>
+          <AddOutsideAreaButton
+              :localeId="locale.localeId"
+              :hasOutdoor="locale.outdoorSeating ?? false"
+              :localeLat="locale.location.lat"
+              :localeLng="locale.location.lng"
+              @zoomTo="emit('zoomTo', $event)"/>
         </div>
 
       </div>

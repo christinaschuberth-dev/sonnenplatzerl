@@ -10,7 +10,7 @@
 </script>
 
 <template>
-  <button @click="openMapsInNewTab" type="button" class="btn btn-primary w-100, route-button">
+  <button @click="openMapsInNewTab" type="button" class="btn btn-primary  w-100, route-button">
     Route planen
   </button>
 </template>

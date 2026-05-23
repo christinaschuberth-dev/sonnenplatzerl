@@ -7,7 +7,7 @@ const props = defineProps(['localeId']);
 const favoritesStore = useFavoritesStore();
 const userStore = useUserStore();
 
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'refreshMap']);
 
   onMounted(async () => {
     if (!props.localeId || userStore.jwt === null) {
@@ -17,27 +17,29 @@ const emit = defineEmits(['change']);
   });
 
 async function toggleFavorite() {
-  emit('change');
-  /*if (favoritesStore.isFavorite) {
+  if (favoritesStore.isFavorite(props.localeId)) {
     await favoritesStore.removeFavorite(props.localeId)
   } else {
     await favoritesStore.addFavorite(props.localeId)
   }
-  console.log('Lokal ist Favorit: ', favoritesStore.isFavorite);*/
+  console.log('Lokal ist Favorit: ', favoritesStore.isFavorite);
+  //emit('refreshMap');
+  emit('change');
+
 }
 </script>
 
 <template>
   <img
-      class= "favorite-status-icon"
-      v-if="favoritesStore.isFavorite === false"
+      class="favorite-status-icon"
+      v-if="!favoritesStore.isFavorite(props.localeId)"
       src="@/assets/icons/heartEmpty.png"
       alt="Symbol zum Favoriten Hinzufügen"
       @click="toggleFavorite"
   >
   <img
-      class= "favorite-status-icon"
-      v-else-if="favoritesStore.isFavorite === true"
+      class="favorite-status-icon"
+      v-else-if="favoritesStore.isFavorite(props.localeId)"
       src="@/assets/icons/heartFull.png"
       alt="Symbol zum Favoriten entfernen"
       @click="toggleFavorite"
@@ -46,8 +48,8 @@ async function toggleFavorite() {
 
 <style scoped>
   .favorite-status-icon {
-    width: 25px;
-    height: 25px;
+    width: 30px;
+    height: 30px;
     &:hover{
       cursor: pointer;
     }

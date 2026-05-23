@@ -111,12 +111,12 @@ li{
 }
 
 .btn-primary{
-    background-color: rgba(108, 108, 108, 0.5);
+    background-color: rgba(54, 54, 54, 0.78);
     width: auto;
     padding: 5px 15px;
     font-size: 0.8rem;
     &:hover{
-        background-color: rgba(78, 78, 78, 0.5);
+        background-color: rgba(0, 0, 0, 0.5);
     }
 }
 
@@ -128,7 +128,7 @@ li{
 .btn-filter{
     border-radius: 20px;
     padding: 5px 15px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0);
     border: none;
     &:hover{
         background-color: rgba(219, 219, 219, 0.89);
@@ -159,6 +159,17 @@ a{
 @media (min-width: 768px) {
     .container-width{
         max-width: 800px;
+    }
+
+    .btn-filter{
+        border-radius: 20px;
+        padding: 5px 15px;
+        box-shadow: 0 0px 0px rgba(249, 15, 15, 0.1);
+        border: none;
+        &:hover{
+            background-color: rgba(219, 219, 219, 0.89);
+        }
+
     }
 }
 
