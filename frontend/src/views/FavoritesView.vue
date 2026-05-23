@@ -8,6 +8,7 @@
 
   onMounted(async () => {
     await favoritesStore.getFavorites();
+    await favoritesStore.getPins();
   })
 
 
@@ -15,7 +16,7 @@
 
 <template>
   <div>
-    <FavoritesCard category="Eigene Pins" :items="[]" /> <!-- TODO: eigene Pins -->
+    <FavoritesCard category="Eigene Pins" :items="favoritesStore.pins" />
     <FavoritesCard category="Lokale" :items="favoritesStore.favorites" />
   </div>
 </template>

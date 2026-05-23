@@ -6,8 +6,15 @@
 
   const newPinStore = useNewPinStore();
   const pinName = ref(newPinStore.name ?? '');
-  const pinCategory = ref(newPinStore.category ?? '');
   const pinCoordinates = ref(newPinStore.coordinates ?? '');
+  const reverseCategoryMap = {
+    'restaurant': 'Restaurant',
+    'bar': 'Bar',
+    'pub': 'Pub',
+    'cafe': 'Café',
+    'public_building': 'Gebäude'
+  }
+  const pinCategory = ref(reverseCategoryMap[newPinStore.category] ?? newPinStore.category ?? '');
 
   function goToMapPicker() {
     pinCoordinates.value = '';
@@ -31,7 +38,8 @@
   }
 
   async function submitForm() {
-
+    console.log('pinId:', newPinStore.pinId)
+    console.log('category:', pinCategory.value)
     //pinCategoryName setzen:
     const categoryMap = {
       'Restaurant': 'restaurant',
@@ -41,15 +49,19 @@
       'Gebäude': 'public_building'
     }
 
-
-
-    newPinStore.name = pinName.value;
-    newPinStore.category = categoryMap[pinCategory.value];
-    await newPinStore.savePin();
-    newPinStore.name = '';
-    newPinStore.category = '';
-    newPinStore.coordinates = null;
-    router.push('/favorites');
+    try {
+      newPinStore.name = pinName.value;
+      newPinStore.category = categoryMap[pinCategory.value];
+      newPinStore.coordinates = pinCoordinates.value;
+      await newPinStore.savePin();
+      newPinStore.name = '';
+      newPinStore.category = '';
+      newPinStore.coordinates = '';
+      newPinStore.pinId = null;
+      router.push('/favorites');
+    } catch (err) {
+      console.error('Fehler beim Speichern:', err)
+    }
   }
 </script>
 
