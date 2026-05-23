@@ -3,32 +3,43 @@
   import FavoritesCard from "@/components/FavoritesCard.vue";
   import {useFavoritesStore} from "@/stores/favoritesStore.js";
   import {onMounted} from "vue";
-  import {useUserStore} from "@/stores/user.js";
-  import router from "@/router/index.js";
+  import GoBackArrow from "@/components/GoBackArrow.vue";
+  import LogOutButton from "@/components/LogOutButton.vue";
 
   const favoritesStore = useFavoritesStore();
-  const userStore = useUserStore();
 
   onMounted(async () => {
     await favoritesStore.getFavorites();
     await favoritesStore.getPins();
   })
 
-  function logout() {
-    userStore.logout();
-    router.push('/map');
-  }
-
 </script>
 
 <template>
   <div>
-    <button class="logout-btn btn btn-primary mb-3 w-20" @click="logout">Abmelden</button>
+    <div class="btn-area">
+      <GoBackArrow></GoBackArrow>
+      <LogOutButton></LogOutButton>
+    </div>
     <FavoritesCard category="Eigene Pins" :items="favoritesStore.pins" />
     <FavoritesCard category="Lokale" :items="favoritesStore.favorites" />
   </div>
 </template>
 
 <style scoped>
+
+  button {
+    margin: 0 !important;
+  }
+  .btn-area {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.8rem 0.8rem 0 0.8rem;
+    position: sticky;
+    top: 0;
+    background-color: white;
+    z-index: 1;
+    height: fit-content;
+  }
 
 </style>

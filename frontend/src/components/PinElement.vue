@@ -29,22 +29,66 @@ async function deletePin(pinId) {
   <div class="card-element">
     <div class="card-body">
       <h5 class="card-title">{{ item.pinName }}</h5>
-      <button class="btn btn-danger btn-sm" @click="deletePin(item.pinId)">🗑️ Pin löschen</button>
-      <button class="btn btn-secondary btn-sm" @click="editPin">✏️ Pin bearbeiten</button>
-      <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
-      <GoogleMapsButton :lat="item.lat" :lon="item.lng" class="route-button"/>
+      <p class="card-text">
+        <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
+        {{ item.pinCategory }}
+      </p>
+      <div class="card-actions">
+        <button class="btn-icon" @click="deletePin(item.pinId)" title="Pin löschen">
+          <img src="@/assets/deleteIcon.svg" alt="Mülleimer-Symbol">
+        </button>
+        <button class="btn-icon" @click="editPin" title="Pin bearbeiten">
+          <img src="@/assets/editIcon.svg" alt="Bleistift-Symbol">
+        </button>
+        <GoogleMapsButton :lat="item.lat" :lon="item.lng" class="route-button"/>
+      </div>
     </div>
   </div>
 </template>
 <style scoped>
+.card-element {
+  width: 16rem;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 h5 {
   font-size: 1rem;
   font-weight: bold;
-  margin-bottom: 1rem;
+  margin: 0;
 }
 
 p {
   font-size: 0.7rem;
-  margin-bottom: 0.7rem;
+  margin: 0;
+  color: gray;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.route-button {
+  flex: 1;
 }
 </style>

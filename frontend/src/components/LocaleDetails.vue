@@ -6,9 +6,11 @@
   import AddOutsideAreaButton from "@/components/AddOutsideAreaButton.vue";
   import FavoriteStatusIcon from "@/components/FavoriteStatusIcon.vue";
   import {computed} from "vue";
+  import {useUserStore} from "@/stores/user.js";
 
   const weatherStore = useWeatherStore();
   const localeStore = useLocaleStore();
+  const userStore = useUserStore();
 
   const locale = computed(() => localeStore.selectedLocale)
 
@@ -56,7 +58,7 @@
         </div>
         <GoogleMapsButton :lat="locale.location.lat" :lon="locale.location.lng" class="route-button"/>
         <AddOutsideAreaButton :localeId="locale.localeId"/>
-        <FavoriteStatusIcon :localeId="locale.localeId"></FavoriteStatusIcon>
+        <FavoriteStatusIcon v-if="userStore.jwt" :localeId="locale.localeId"></FavoriteStatusIcon>
       </div>
     </div>
   </div>

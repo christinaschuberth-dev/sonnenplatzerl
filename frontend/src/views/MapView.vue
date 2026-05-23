@@ -137,6 +137,12 @@ function confirmLocation(){
   router.push('/updateFavorites');
 }
 
+//Profile Icon function
+
+function goToFavorites() {
+  router.push('/favorites');
+}
+
 
 //Functions for adding outdoor area
 
@@ -502,7 +508,7 @@ onUnmounted(() => {
             :inSunMap="inSunMap"/>
       </div>
       <div class="searchOverlayUser">
-        <button  class="btn btn-transparent"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png" alt="Profil-Icon"></button>
+        <button  class="btn btn-transparent" @click="goToFavorites"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png" alt="Profil-Icon"></button>
       </div>
     </div>
 
