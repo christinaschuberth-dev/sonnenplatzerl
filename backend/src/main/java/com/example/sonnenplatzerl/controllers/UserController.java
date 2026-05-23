@@ -4,6 +4,7 @@ import com.example.sonnenplatzerl.dtos.requestDTO.PersonalPinRequestDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.PersonalPinResponseDTO;
 import com.example.sonnenplatzerl.services.UserService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.HttpStatus;
@@ -48,7 +49,7 @@ public class UserController {
 
     //save personal pin
     @PostMapping("/personalPin")
-    public ResponseEntity<Void> addPersonalPin(@RequestBody PersonalPinRequestDTO personalPinRequestDTO) {
+    public ResponseEntity<Void> addPersonalPin(@Valid @RequestBody PersonalPinRequestDTO personalPinRequestDTO) {
         userService.addPin(personalPinRequestDTO);
         return new ResponseEntity<>(HttpStatus.OK);
     } //TODO: @Valid ergänzen (hier und auch im DTO!)
@@ -68,7 +69,7 @@ public class UserController {
 
     //update pins
     @PutMapping("/personalPin/{pinId}")
-    public ResponseEntity<Void> updatePersonalPin(@PathVariable int pinId, @RequestBody PersonalPinRequestDTO personalPinRequestDTO) {
+    public ResponseEntity<Void> updatePersonalPin(@Valid @PathVariable int pinId, @RequestBody PersonalPinRequestDTO personalPinRequestDTO) {
         userService.updatePin(pinId, personalPinRequestDTO);
         return new ResponseEntity<>(HttpStatus.OK);
     }

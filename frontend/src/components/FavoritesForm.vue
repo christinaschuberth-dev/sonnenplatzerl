@@ -81,20 +81,9 @@
             v-model="pinName"
             required
         >
-        <!--
-        v-model="state.username"
-        :class="showError(r$.username)"
-        @blur="r$.username.$touch()"
-        -->
+
         <label for="pinName">Pin Name</label>
       </div>
-        <!--
-        <small style="color: red" v-for="error in usernameErrors" :key="error.$uid">
-          {{ error }}
-        </small>
-        -->
-
-
 
       <!--Pin Category-->
       <div class="form-floating mb-3">
@@ -108,13 +97,6 @@
         </select>
         <label for="pinCategory">Pin Kategorie</label>
       </div>
-
-        <!--
-        <small style="color: red" v-for="error in passwordErrors" :key="error.$uid">
-          {{ error }}
-        </small>
-        -->
-
 
       <!--Pin-Koordinaten-->
       <div class="mb-3 coordinates-box">
