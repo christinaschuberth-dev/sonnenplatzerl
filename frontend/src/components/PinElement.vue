@@ -30,7 +30,7 @@ async function deletePin(pinId) {
     <div class="card-body">
       <h5 class="card-title">{{ item.pinName }}</h5>
       <button class="btn btn-danger btn-sm" @click="deletePin(item.pinId)">🗑️ Pin löschen</button>
-      <button class="btn btn-secondary btn-sm" @click="editPin">✏️</button>
+      <button class="btn btn-secondary btn-sm" @click="editPin">✏️ Pin bearbeiten</button>
       <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
       <GoogleMapsButton :lat="item.lat" :lon="item.lng" class="route-button"/>
     </div>
