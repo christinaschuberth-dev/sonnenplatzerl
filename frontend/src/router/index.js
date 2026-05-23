@@ -41,15 +41,15 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL)
 })
 
-router.beforeEach((to, from, next) => {
-  //declair store here -> since router and pinia will be installed at the same time
-  const userStore = useUserStore()
+router.beforeEach((to) => {
+  //declare store here -> since router and pinia will be installed at the same time
+  const userStore = useUserStore();
   //if auth and login successful go to path
-  if(to.meta.requiresAuth && userStore.jwt !== null) next()
+  if(to.meta.requiresAuth && userStore.jwt !== null) return true
   //is the user auth then go to page if not send to login
-  else if(to.meta.requiresAuth && userStore.jwt === null) next({name: 'login'})
+  else if(to.meta.requiresAuth && userStore.jwt === null) return {name: 'login'}
       //if nothing is required just go to path
-  else next()
+  else return true
 })
 
 export default router
