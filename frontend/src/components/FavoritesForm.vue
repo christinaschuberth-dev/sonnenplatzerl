@@ -103,8 +103,14 @@
       <div class="field">
         <label>Standort</label>
         <div class="location-btns">
-          <button type="button" @click="goToMapPicker" class="btn-outline">Karte wählen</button>
-          <button type="button" @click="useCurrentLocation" class="btn-outline">Aktueller Standort</button>
+          <button type="button" @click="goToMapPicker" class="btn-outline">
+            <img src="@/assets/locationIcon.svg" alt="Standort-Icon">
+            Karte wählen
+          </button>
+          <button type="button" @click="useCurrentLocation" class="btn-outline">
+            <img src="@/assets/standortIcon.svg" alt="Standort-Icon">
+            Standort
+          </button>
         </div>
         <input
             type="text"
