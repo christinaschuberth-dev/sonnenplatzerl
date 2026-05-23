@@ -155,6 +155,7 @@ async function finish() {
   const coords = outdoorAreaStore.coordinates;
   if (coords[0].lat !== coords[coords.length - 1].lat) {
     outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng);
+    updatePickerLine();
   }
   await outdoorAreaStore.saveOutdoorArea()
   router.push('/')
@@ -501,7 +502,7 @@ onUnmounted(() => {
             :inSunMap="inSunMap"/>
       </div>
       <div class="searchOverlayUser">
-        <button  class="btn btn-transparent"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
+        <button  class="btn btn-transparent"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png" alt="Profil-Icon"></button>
       </div>
     </div>
 
