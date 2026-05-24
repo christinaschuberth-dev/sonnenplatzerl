@@ -4,8 +4,11 @@ import com.example.sonnenplatzerl.dtos.requestDTO.OutlineRequestDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleOutlineDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
 import com.example.sonnenplatzerl.entities.Locale;
+import com.example.sonnenplatzerl.entities.PendingOutline;
+import com.example.sonnenplatzerl.enums.OutlineStatus;
 import com.example.sonnenplatzerl.mapper.LocaleMap;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
+import com.example.sonnenplatzerl.repositories.PendingOutlineJpaRepository;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -19,10 +22,12 @@ public class LocaleService {
 
   private final LocaleJpaRepository localeRepository;
   private final LocaleMap localeMapper;
+  private final PendingOutlineJpaRepository pendingOutlineJpaRepository;
 
-  public LocaleService(LocaleJpaRepository localeRepository, LocaleMap localeMapper) {
+  public LocaleService(LocaleJpaRepository localeRepository, LocaleMap localeMapper, PendingOutlineJpaRepository pendingOutlineJpaRepository) {
     this.localeRepository = localeRepository;
     this.localeMapper = localeMapper;
+    this.pendingOutlineJpaRepository = pendingOutlineJpaRepository;
   }
 
   public List<LocaleResponseDTO> getLocaleList(String swLngStr, String swLatStr, String neLngStr, String neLatStr)  {
@@ -73,10 +78,10 @@ public class LocaleService {
             .toList(); //give back DTOList with geoJSON format
   };
 
-
-  public void updateOutline(int localeId, OutlineRequestDTO outlineRequestDTO) {
+  public void submitOutline(int localeId, OutlineRequestDTO outlineRequestDTO) {
     try {
       Locale locale = localeRepository.findById(localeId).orElseThrow();
+
       GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
 
       double[][] rawCoords = outlineRequestDTO.getCoordinates()[0];
@@ -89,11 +94,15 @@ public class LocaleService {
       Geometry polygon = geometryFactory.createPolygon(coords);
       polygon.setSRID(4326);
 
-      locale.setOutline(polygon);
-      localeRepository.save(locale);
-    } catch (Exception e) {
-      throw new RuntimeException("Fehler beim Konvertieren: " + e.getMessage());
-    }
+      PendingOutline pendingOutline = new PendingOutline();
+      pendingOutline.setLocale(locale);
+      pendingOutline.setOutline(polygon);
+      pendingOutline.setStatus(OutlineStatus.PENDING);
 
+      pendingOutlineJpaRepository.save(pendingOutline);
+
+    } catch (Exception e) {
+      throw new RuntimeException("Fehler beim Speichern: " + e.getMessage());
+    }
   }
 }

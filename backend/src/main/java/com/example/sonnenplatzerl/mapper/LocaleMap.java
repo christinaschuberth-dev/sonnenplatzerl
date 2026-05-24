@@ -59,6 +59,17 @@ public class LocaleMap {
     };
   }
 
+  public String localeToGeoJson(Geometry jtsGeometry) { //method overload. user draws polygon -> JTS Geometry
+    if (jtsGeometry == null) return null;
+
+    if(!jtsGeometry.getGeometryType().equals("Polygon")) {
+      throw new IllegalArgumentException("Unsupported geometry type: " + jtsGeometry.getGeometryType());
+    }
+
+    String geoJsonPolygon = convertPolygon((Polygon) jtsGeometry);
+    return geoJsonPolygon;
+  }
+
   public String convertPolygon(Polygon polygon){
     Coordinate[] coordinates = polygon.getExteriorRing().getCoordinates();
 
@@ -79,7 +90,7 @@ public class LocaleMap {
 
     for (int i = 0; i < multiPolygon.getNumGeometries(); i++) {
 
-      //noramlly would give back Datatype Geometry with (Polygon) it is already casted to be a polygon Datatyp
+      //normally would give back Datatype Geometry with (Polygon) it is already casted to be a polygon Datatyp
       //same as convertPolygon
       Polygon polygon = (Polygon) multiPolygon.getGeometryN(i);
 
@@ -92,7 +103,6 @@ public class LocaleMap {
         //[x,y]
         coordinatesString.append("[").append(coordinates[i].x).append(",").append(coordinates[i].y).append("]");
       }
-
       if (i > 0) polygonsString.append(",");
       polygonsString.append("[[").append(coordinatesString).append("]]");
 

@@ -1,0 +1,48 @@
+package com.example.sonnenplatzerl.services;
+
+import com.example.sonnenplatzerl.dtos.responseDTO.PendingOutlineResponseDTO;
+import com.example.sonnenplatzerl.enums.OutlineStatus;
+import com.example.sonnenplatzerl.entities.PendingOutline;
+import com.example.sonnenplatzerl.mapper.LocaleMap;
+import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
+import com.example.sonnenplatzerl.repositories.PendingOutlineJpaRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class AdminService {
+
+    private final PendingOutlineJpaRepository pendingOutlineRepository;
+    private final LocaleJpaRepository localeRepository;
+    private final LocaleMap localeMapper;
+
+    public AdminService(PendingOutlineJpaRepository pendingOutlineRepository, LocaleJpaRepository localeRepository, LocaleMap localeMapper) {
+        this.pendingOutlineRepository = pendingOutlineRepository;
+        this.localeRepository = localeRepository;
+        this.localeMapper = localeMapper;
+    }
+
+    public List<PendingOutlineResponseDTO> getPendingOutlines() {
+        return pendingOutlineRepository.findByStatus(OutlineStatus.PENDING)
+                .stream()
+                .map(p -> new PendingOutlineResponseDTO(
+                        p.getId(),
+                        p.getLocale().getLocaleId(),
+                        p.getLocale().getName(),
+                        localeMapper.localeToGeoJson(p.getOutline())
+                ))
+                .toList();
+    }
+
+    public void approveOutline(int id) {
+        PendingOutline pending = pendingOutlineRepository.findById(id).orElseThrow();
+        pending.getLocale().setOutline(pending.getOutline());
+        localeRepository.save(pending.getLocale());
+        pendingOutlineRepository.delete(pending);
+    }
+
+    public void rejectOutline(int id) {
+        pendingOutlineRepository.deleteById(id);
+    }
+}

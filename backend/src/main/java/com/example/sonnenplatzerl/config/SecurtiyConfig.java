@@ -43,6 +43,7 @@ public class SecurtiyConfig {
                     .requestMatchers("/h2/**").permitAll()
                     .requestMatchers("/lieblingsLokale", "/updateLieblingsLokale").hasAuthority("USER")
                     .requestMatchers( "/admin" ).hasAuthority( "ADMIN" )
+                    .requestMatchers("/api/admin/**").hasAuthority("ADMIN") //for checking submitted outlines
                     .anyRequest().authenticated() )
             .sessionManagement( s -> s.sessionCreationPolicy( SessionCreationPolicy.STATELESS ) )
             .addFilterBefore( jwtRequestFilter, UsernamePasswordAuthenticationFilter.class )
