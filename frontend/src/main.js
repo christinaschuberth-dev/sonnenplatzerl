@@ -13,8 +13,11 @@ const app = createApp(App)
 app.use(createPinia())
 //before app is mounted check for a token in localStorage
 const jwt = localStorage.getItem("jwt");
+const role = localStorage.getItem("role");
 const userStore = useUserStore()
 userStore.jwt = jwt;
+userStore.role = role;
+
 app.use(router)
 
 app.mount('#app')
