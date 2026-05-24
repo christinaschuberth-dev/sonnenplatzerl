@@ -6,7 +6,8 @@ const SERVER = '/api/user';
 export const useFavoritesStore = defineStore('favorites', {
     state: () => ({
         isFavorite: {},
-        favorites: []
+        favorites: [],
+        pins: []
     }),
     actions: {
         isFavorite(localeId) {
@@ -45,6 +46,22 @@ export const useFavoritesStore = defineStore('favorites', {
                 this.isFavorite[localeId] = false;
             } catch (err) {
                 console.warn('Fehler beim Entfernen des Favoriten:', err)
+            }
+        },
+        async getPins() {
+            try {
+                const response = await axios.get('/api/user/personalPin');
+                this.pins = response.data;
+            } catch (err) {
+                console.warn('Fehler beim Laden der Pins:', err)
+            }
+        },
+        async deletePin(pinId) {
+            try {
+                await axios.delete(`/api/user/personalPin/${pinId}`);
+                this.pins = this.pins.filter(p => p.pinId !== pinId);
+            } catch (err) {
+                console.warn('Fehler beim Löschen des Pins:', err)
             }
         }
     }

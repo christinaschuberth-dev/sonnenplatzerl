@@ -184,6 +184,7 @@ async function finish() {
   const coords = outdoorAreaStore.coordinates;
   if (coords[0].lat !== coords[coords.length - 1].lat) {
     outdoorAreaStore.addCoordinate(coords[0].lat, coords[0].lng);
+    updatePickerLine();
   }
   await outdoorAreaStore.saveOutdoorArea()
   router.push('/')

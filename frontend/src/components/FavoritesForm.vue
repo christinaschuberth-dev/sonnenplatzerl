@@ -6,8 +6,15 @@
 
   const newPinStore = useNewPinStore();
   const pinName = ref(newPinStore.name ?? '');
-  const pinCategory = ref(newPinStore.category ?? '');
   const pinCoordinates = ref(newPinStore.coordinates ?? '');
+  const reverseCategoryMap = {
+    'restaurant': 'Restaurant',
+    'bar': 'Bar',
+    'pub': 'Pub',
+    'cafe': 'Café',
+    'public_building': 'Gebäude'
+  }
+  const pinCategory = ref(reverseCategoryMap[newPinStore.category] ?? newPinStore.category ?? '');
 
   function goToMapPicker() {
     pinCoordinates.value = '';
@@ -31,7 +38,8 @@
   }
 
   async function submitForm() {
-
+    console.log('pinId:', newPinStore.pinId)
+    console.log('category:', pinCategory.value)
     //pinCategoryName setzen:
     const categoryMap = {
       'Restaurant': 'restaurant',
@@ -41,96 +49,172 @@
       'Gebäude': 'public_building'
     }
 
-
-
-    newPinStore.name = pinName.value;
-    newPinStore.category = categoryMap[pinCategory.value];
-    await newPinStore.savePin();
-    newPinStore.name = '';
-    newPinStore.category = '';
-    newPinStore.coordinates = null;
-    router.push('/favorites');
+    try {
+      newPinStore.name = pinName.value;
+      newPinStore.category = categoryMap[pinCategory.value];
+      newPinStore.coordinates = pinCoordinates.value;
+      await newPinStore.savePin();
+      newPinStore.name = '';
+      newPinStore.category = '';
+      newPinStore.coordinates = '';
+      newPinStore.pinId = null;
+      router.push('/favorites');
+    } catch (err) {
+      console.error('Fehler beim Speichern:', err)
+    }
   }
 </script>
 
 <template>
-  <div class="container-vh-100 vw-100  d-flex flex-column align-items-center  border-dark mt-2 px-4">
+  <div class="page">
 
-    <form class="column g-3 w-100 my-4 card form-card"  @submit.prevent="submitForm">
+    <form class="form-card"  @submit.prevent="submitForm">
 
       <!--Pin Name-->
 
-      <div class="form-floating mb-3">
+      <div class="field">
+        <label for="pinName">Pin Name</label>
         <input
             type="text"
-            class="form-control"
             id="pinName"
             placeholder="Mein Pin"
             v-model="pinName"
             required
         >
-        <!--
-        v-model="state.username"
-        :class="showError(r$.username)"
-        @blur="r$.username.$touch()"
-        -->
-        <label for="pinName">Pin Name</label>
       </div>
-        <!--
-        <small style="color: red" v-for="error in usernameErrors" :key="error.$uid">
-          {{ error }}
-        </small>
-        -->
-
-
 
       <!--Pin Category-->
-      <div class="form-floating mb-3">
-        <select class="form-select" id="pinCategory" v-model="pinCategory">
-          <option value="">- keine auswählen -</option>
+      <div class="field">
+        <label for="pinCategory">Pin Kategorie</label>
+        <select id="pinCategory" v-model="pinCategory">
+          <option value="">- bitte auswählen -</option>
           <option value="Restaurant">Restaurant</option>
           <option value="Bar">Bar</option>
           <option value="Pub">Pub</option>
           <option value="Café">Café</option>
           <option value="Gebäude">Gebäude</option>
         </select>
-        <label for="pinCategory">Pin Kategorie</label>
+
       </div>
 
-        <!--
-        <small style="color: red" v-for="error in passwordErrors" :key="error.$uid">
-          {{ error }}
-        </small>
-        -->
-
+      <div class="divider"></div>
 
       <!--Pin-Koordinaten-->
-      <div class="mb-3 coordinates-box">
-        <button type="button" @click="goToMapPicker" class="btn btn-primary mb-3">Ort auf Karte wählen</button>
-        <button type="button" @click="useCurrentLocation" class="btn btn-primary mb-3">Aktueller Standort</button>
+      <div class="field">
+        <label>Standort</label>
+        <div class="location-btns">
+          <button type="button" @click="goToMapPicker" class="btn-outline">
+            <img src="@/assets/locationIcon.svg" alt="Standort-Icon">
+            Karte wählen
+          </button>
+          <button type="button" @click="useCurrentLocation" class="btn-outline">
+            <img src="@/assets/standortIcon.svg" alt="Standort-Icon">
+            Standort
+          </button>
+        </div>
         <input
             type="text"
-            class="form-control"
             id="pinCoordinates"
             :value="pinCoordinates"
-            disabled placeholder="Standort wählen"
+            disabled
+            placeholder="Standort wählen"
             required
         />
       </div>
 
       <!--Submit-->
-      <button type="submit" class="submit-btn btn btn-primary mb-3 w-100" :disabled="!pinCoordinates || !pinName">Speichern</button>
+      <button type="submit" class="btn-primary" :disabled="!pinCoordinates || !pinName">Speichern</button>
 
     </form>
   </div>
 </template>
 
 <style scoped>
-  .coordinates-box {
-    margin: 0 1rem 0 1rem;
-  }
+.page {
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 1.5rem;
+background-color: #f5f5f5;
+}
 
-  .coordinates-box button {
-    width: 100%;
-  }
+.form-card {
+background: white;
+border-radius: 16px;
+border: 0.5px solid #e0e0e0;
+padding: 20px;
+display: flex;
+flex-direction: column;
+gap: 14px;
+width: 100%;
+max-width: 420px;
+}
+
+.field {
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+
+.field label {
+font-size: 0.8rem;
+color: #666;
+}
+
+.field input,
+.field select {
+height: 40px;
+border-radius: 8px;
+border: 0.5px solid #ccc;
+background: #f9f9f9;
+padding: 0 12px;
+font-size: 0.875rem;
+width: 100%;
+}
+
+.field input:disabled {
+color: #aaa;
+}
+
+.divider {
+height: 0.5px;
+background: #e0e0e0;
+}
+
+.location-btns {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 8px;
+}
+
+.btn-outline {
+height: 36px;
+border-radius: 8px;
+border: 0.5px solid #ccc;
+background: transparent;
+font-size: 0.8rem;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+}
+
+.btn-primary {
+height: 40px;
+border-radius: 8px;
+border: none;
+background: #FF6D00;
+color: white;
+font-size: 1rem;
+font-weight: 500;
+cursor: pointer;
+width: 100%;
+}
+
+.btn-primary:disabled {
+opacity: 0.35;
+cursor: not-allowed;
+}
 </style>

@@ -3,6 +3,7 @@ package com.example.sonnenplatzerl.services;
 
 import com.example.sonnenplatzerl.dtos.requestDTO.PersonalPinRequestDTO;
 import com.example.sonnenplatzerl.dtos.responseDTO.LocaleResponseDTO;
+import com.example.sonnenplatzerl.dtos.responseDTO.PersonalPinResponseDTO;
 import com.example.sonnenplatzerl.entities.Locale;
 import com.example.sonnenplatzerl.entities.PersonalPin;
 import com.example.sonnenplatzerl.entities.User;
@@ -67,6 +68,22 @@ public class UserService {
         User user = getCurrentUser();
         PersonalPin newPin = personalPinMapper.convertToPersonalPin(personalPinRequestDTO, user);
         personalPinJpaRepository.save(newPin);
+    }
+
+    public List<PersonalPinResponseDTO> getPins() {
+        return personalPinMapper.convertToRespDTOList(getCurrentUser().getPersonalPins());
+
+    }
+
+    public void deletePin(int pinId) {
+        personalPinJpaRepository.deleteById(pinId);
+    }
+
+    public void updatePin(int pinId, PersonalPinRequestDTO personalPinRequestDTO) {
+        PersonalPin pin = personalPinJpaRepository.findById(pinId).orElseThrow();
+        PersonalPin updatedPin = personalPinMapper.convertToPersonalPin(personalPinRequestDTO, getCurrentUser());
+        updatedPin.setPinId(pinId);
+        personalPinJpaRepository.save(updatedPin);
     }
 }
 
