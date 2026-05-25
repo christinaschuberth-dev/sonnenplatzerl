@@ -41,8 +41,9 @@ public class SecurtiyConfig {
             .authorizeHttpRequests( auth -> auth
                     .requestMatchers( "/api/auth/login", "/api/auth/register", "/api/locale", "/api/locale/outlines", "/api/locale/category", "/api/locale/search" ).permitAll()
                     .requestMatchers("/h2/**").permitAll()
-                    .requestMatchers("/lieblingsLokale", "/updateLieblingsLokale").hasAuthority("USER")
-                    .requestMatchers( "/admin" ).hasAuthority( "ADMIN" )
+                    .requestMatchers("/lieblingsLokale", "/updateLieblingsLokale").hasAuthority("USER")//TODO: Pauline, ändern auf ROLE_USER?
+                    .requestMatchers( "/admin" ).hasAuthority( "ADMIN" )  //TODO: Pauline, ändern auf ROLE_ADMIN?
+                    .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN") //for checking submitted outlines
                     .anyRequest().authenticated() )
             .sessionManagement( s -> s.sessionCreationPolicy( SessionCreationPolicy.STATELESS ) )
             .addFilterBefore( jwtRequestFilter, UsernamePasswordAuthenticationFilter.class )

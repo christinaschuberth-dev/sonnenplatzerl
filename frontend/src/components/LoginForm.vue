@@ -3,7 +3,7 @@ import {useRegle} from "@regle/core";
 import {  between,required, email, minLength, maxLength,  numeric, withMessage } from '@regle/rules';
 import {computed, reactive, ref} from 'vue';
 import { useUserStore } from '@/stores/user.js';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 
 const submitted = ref(false);
@@ -47,8 +47,12 @@ const userLoginForm = async () => {
       password: state.password
     };
     await userStore.loginUser(user);
-    if(userStore.jwt != null){
-      await router.push("/favorites"); //weiteres auf favoriten listen pushen
+    if(userStore.jwt != null) {
+      if (userStore.role === 'ROLE_ADMIN') {
+        await router.push("/admin");
+      } else {
+        await router.push("/favorites"); //weiteres auf favoriten listen pushen
+      }
     } else {
       loginError.value = true;
     }

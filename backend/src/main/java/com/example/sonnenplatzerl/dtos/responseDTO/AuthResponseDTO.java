@@ -8,4 +8,5 @@ import lombok.Data;
 public class AuthResponseDTO {
   private String jwt;
   private String username;
+  private String role;
 }

@@ -5,6 +5,7 @@ const SERVER = '/api/auth';
 export const useUserStore = defineStore('user', {
   state: () => ({
     jwt: null,
+    role: null,
     error: null
   }),
   actions: {
@@ -31,14 +32,18 @@ export const useUserStore = defineStore('user', {
         this.error = null;
         const response = await axios.post(SERVER + "/login", user);
         this.jwt = response.data.jwt;
+        this.role = response.data.role;
         localStorage.setItem("jwt", response.data.jwt);
+        localStorage.setItem("role", response.data.role);
       } catch (err) {
         this.handleError(err);
       }
     },
     logout(){
         localStorage.removeItem("jwt");
+        localStorage.removeItem("role");
         this.jwt = null;
+        this.role = null;
     }
   }
 })

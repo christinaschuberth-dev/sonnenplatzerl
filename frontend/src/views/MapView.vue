@@ -10,6 +10,7 @@ import {useUserStore} from "@/stores/user.js";
 import { useRoute, useRouter } from 'vue-router'
 import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
 import {useFavoritesStore} from "@/stores/favoritesStore.js";
+import { usePendingOutlineStore } from '@/stores/pendingOutlineStore.js'
 
 import SearchBar from "@/components/SearchBar.vue";
 import basicPin from "@/assets/icons/basicPin.png";
@@ -72,6 +73,10 @@ const showList = ref(false);
 const searchInput = ref('');
 const infoOpen = ref(false);
 
+//Admin Review----------------------------------------------------
+const pendingOutlineStore = usePendingOutlineStore();
+const isAdminReview = computed(() => route.query.mode === 'adminReview');
+//----------------------------------------------------------------
 
 
 const handleInputValue = (newValue) => {
@@ -188,8 +193,46 @@ async function finish() {
     updatePickerLine();
   }
   await outdoorAreaStore.saveOutdoorArea()
-  router.push('/')
+  notificationStore.showMessage('Danke! Der Außenbereichwurde eingereicht und wird in Kürze von einem Admin freigegeben.', 'success');
+  router.push('/map')
 }
+
+//Admin functions----------------------------------------------------------
+async function approve() {
+  const outline = pendingOutlineStore.currentOutline
+  await pendingOutlineStore.approveOutline(outline.id)
+  if (pendingOutlineStore.hasMore) {
+    // nächstes Polygon anzeigen
+    showNextOutline()
+  } else {
+    router.push('/admin')
+  }
+}
+
+async function reject() {
+  const outline = pendingOutlineStore.currentOutline
+  await pendingOutlineStore.rejectOutline(outline.id)
+  if (pendingOutlineStore.hasMore) {
+    showNextOutline()
+  } else {
+    router.push('/admin')
+  }
+}
+
+function showNextOutline() {
+  const outline = pendingOutlineStore.currentOutline
+  if (outline) {
+    const geojson = JSON.parse(outline.outline)
+    map.getSource('admin-review-outline').setData({
+      type: 'Feature',
+      geometry: geojson
+    })
+    const coords = geojson.coordinates[0]
+    const bounds = coords.reduce((b, c) => b.extend(c), new mapboxgl.LngLatBounds(coords[0], coords[0]))
+    map.fitBounds(bounds, { padding: 50 })
+  }
+}
+//------------------------------------------------------------------------
 
 function updatePickerLine() {
   const coords = outdoorAreaStore.coordinates.map(c => [c.lng, c.lat])
@@ -457,6 +500,32 @@ onMounted(async () => {
       map.getSource('locale-data').setData(featureCollection.value);
     });
 
+    //ADMIN REVIEW------------------------------------------------------------------------------------------
+    if (isAdminReview.value) {
+      const outline = pendingOutlineStore.currentOutline
+      if (outline) {
+        const geojson = JSON.parse(outline.outline)
+        map.addSource('admin-review-outline', {
+          type: 'geojson',
+          data: { type: 'Feature', geometry: geojson }
+        })
+        map.addLayer({
+          id: 'admin-review-layer',
+          type: 'fill',
+          source: 'admin-review-outline',
+          paint: {
+            'fill-color': 'rgba(0, 128, 255, 0.5)',
+            'fill-opacity': 1
+          }
+        })
+        // zur Outline zoomen
+        const coords = geojson.coordinates[0]
+        const bounds = coords.reduce((b, c) => b.extend(c), new mapboxgl.LngLatBounds(coords[0], coords[0]))
+        map.fitBounds(bounds, { padding: 50 })
+      }
+    }
+
+
   });
 
     // LOCATION --------------------------------------------------------------------------------------------
@@ -563,8 +632,6 @@ onMounted(async () => {
     await getOutlines();
     map.getSource('outlines').setData(outlineCollection.value);
   });
-
-
 
 
 });
@@ -723,6 +790,19 @@ onUnmounted(() => {
           Aktivität abbrechen
         </button>
       </div>
+    </div>
+
+    <!-- Admin Buttons -->
+    <div v-if="isAdminReview" class="admin-buttons">
+      <button class="btn btn-success w-100 mb-2" @click="approve">
+        ✅ Bestätigen
+      </button>
+      <button class="btn btn-danger w-100 mb-2" @click="reject">
+        ❌ Verwerfen
+      </button>
+      <button class="btn btn-secondary w-100" @click="router.push('/admin')">
+        📋 Zurück zur Liste
+      </button>
     </div>
   </div>
 

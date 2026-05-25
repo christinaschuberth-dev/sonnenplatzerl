@@ -50,8 +50,8 @@ public class LocaleController {
   }
 
   @PutMapping("/{localeId}/outline")
-  public ResponseEntity<Void> updateOutline(@PathVariable int localeId, @RequestBody OutlineRequestDTO outlineRequestDTO) {
-    localeService.updateOutline(localeId, outlineRequestDTO);
+  public ResponseEntity<Void> submitOutline(@PathVariable int localeId, @RequestBody OutlineRequestDTO outlineRequestDTO) {
+    localeService.submitOutline(localeId, outlineRequestDTO);
     return new ResponseEntity<>(HttpStatus.OK);
   }
 }

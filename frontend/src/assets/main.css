@@ -214,3 +214,11 @@ a{
     }
 }
 
+
+.admin-buttons {
+    position: absolute;
+    bottom: 20px;
+    left: 10px;
+    right: 10px;
+    z-index: 1;
+}

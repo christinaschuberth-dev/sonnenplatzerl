@@ -4,25 +4,25 @@
 
   const router = useRouter();
 
-  function goBack() {
-    router.go(-1);
+  function goToMap() {
+    router.push('/map');
   }
 
 </script>
 
 <template>
-  <button class="go-back-btn">
+  <button class="go-map-btn">
     <img
         src="@/assets/BackArrow.svg"
-        @click="goBack"
-        alt="Pfeil-Symbol zum Navigieren auf die vorherige Seite"
+        @click="goToMap"
+        alt="Pfeil-Symbol zum Navigieren auf die Karte"
     >
   </button>
 
 </template>
 
 <style scoped>
-.go-back-btn {
+.go-map-btn {
   top: 0.8rem;
   left: 0.8rem;
   width: 35px;
@@ -38,7 +38,7 @@
   justify-content: center;
 }
 
-.go-back-btn:hover {
+.go-map-btn:hover {
   color: #FF6D00;
 }
 </style>
