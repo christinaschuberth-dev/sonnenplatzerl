@@ -31,14 +31,13 @@ public class LocaleService {
     this.pendingOutlineJpaRepository = pendingOutlineJpaRepository;
   }
 
-  public List<LocaleResponseDTO> getLocaleList(String swLngStr, String swLatStr, String neLngStr, String neLatStr)  {
+  public List<LocaleResponseDTO> getLocaleList(String swLngStr, String swLatStr, String neLngStr, String neLatStr, int limit)  {
     double swLng = Double.parseDouble(swLngStr);
     double swLat = Double.parseDouble(swLatStr);
     double neLng = Double.parseDouble(neLngStr);
     double neLat = Double.parseDouble(neLatStr);
 
-    List<Locale> localeList = localeRepository.findWithinBounds(swLng, swLat, neLng, neLat);
-
+    List<Locale> localeList = localeRepository.findWithinBounds(swLng, swLat, neLng, neLat, limit);
     List<LocaleResponseDTO> localeResponseDTOList = localeMapper.convertToRespDTOList(localeList);
 
     return localeResponseDTOList;

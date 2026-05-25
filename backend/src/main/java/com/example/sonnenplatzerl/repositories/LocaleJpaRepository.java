@@ -18,12 +18,13 @@ public interface LocaleJpaRepository extends JpaRepository<Locale, Integer> {
 
 
 
-  @Query(value = "SELECT * FROM locale l WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326)) ORDER BY l.outdoor_seating DESC LIMIT 50", nativeQuery = true)
+  @Query(value = "SELECT * FROM locale l WHERE ST_Within(l.location, ST_MakeEnvelope(:swLng, :swLat, :neLng, :neLat, 4326)) ORDER BY l.outdoor_seating DESC LIMIT :limit", nativeQuery = true)
   List<Locale> findWithinBounds(
           @Param("swLng") double swLng,
           @Param("swLat") double swLat,
           @Param("neLng") double neLng,
-          @Param("neLat") double neLat
+          @Param("neLat") double neLat,
+          @Param("limit") int limit
   );
 
   @Query(value = "SELECT l.* FROM locale l " +
@@ -39,12 +40,14 @@ public interface LocaleJpaRepository extends JpaRepository<Locale, Integer> {
           @Param("category") String category
   );
 
-  @Query(value = "SELECT * FROM locale l " +
-          "WHERE LOWER(l.name) LIKE LOWER(CONCAT('%', :name, '%')) " +
-          "ORDER BY l.outdoor_seating DESC LIMIT 5", nativeQuery = true)
-  List<Locale> findByPartialName(
-          @Param("name") String name
-  );
+  @Query(value = """
+  SELECT *, similarity(name, :name) AS sim
+  FROM locale
+  WHERE similarity(name, :name) > 0.1
+  ORDER BY sim DESC
+  LIMIT 10
+  """, nativeQuery = true)
+  List<Locale> findByPartialName(@Param("name") String name);
 
 
   // All locales without outline column

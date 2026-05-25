@@ -23,9 +23,13 @@ public class LocaleController {
   }
 
   @GetMapping
-  @ResponseBody
-  public ResponseEntity<List<LocaleResponseDTO>> getLocaleList(@RequestParam String swLngStr, @RequestParam String swLatStr, @RequestParam String neLngStr, @RequestParam String neLatStr){
-    return new ResponseEntity<>(localeService.getLocaleList(swLngStr, swLatStr, neLngStr, neLatStr), HttpStatus.OK);
+  public ResponseEntity<List<LocaleResponseDTO>> getLocaleList(
+          @RequestParam String swLngStr,
+          @RequestParam String swLatStr,
+          @RequestParam String neLngStr,
+          @RequestParam String neLatStr,
+          @RequestParam(defaultValue = "30") int limit) {
+    return new ResponseEntity<>(localeService.getLocaleList(swLngStr, swLatStr, neLngStr, neLatStr, limit), HttpStatus.OK);
   }
 
   @GetMapping("/category")

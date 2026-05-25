@@ -23,12 +23,12 @@ export const useLocaleStore = defineStore('locales', {
         this.error = err.message;
       }
     },
-    async getLocaleList(boundingBoxCoor) {
-      //console.log(boundingBoxCoor)
+    async getLocaleList(boundingBoxCoor, limit = 30) {
       try {
         this.error = null;
-        const response = await axios.get(SERVER+'?swLngStr='+boundingBoxCoor.sw.lng+'&swLatStr='+boundingBoxCoor.sw.lat+'&neLngStr='+boundingBoxCoor.ne.lng+'&neLatStr='+boundingBoxCoor.ne.lat);
-        console.log(response.data)
+        const response = await axios.get(
+            `${SERVER}?swLngStr=${boundingBoxCoor.sw.lng}&swLatStr=${boundingBoxCoor.sw.lat}&neLngStr=${boundingBoxCoor.ne.lng}&neLatStr=${boundingBoxCoor.ne.lat}&limit=${limit}`
+        );
         this.locales = response.data;
       } catch (err) {
         this.handleError(err);

@@ -49,7 +49,6 @@ const userStore = useUserStore();
 const localeStore = useLocaleStore();
 const favoritesStore = useFavoritesStore();
 
-
 const route = useRoute();
 const router = useRouter();
 
@@ -89,6 +88,12 @@ const handleInputValue = (newValue) => {
   currentCategory.value = newValue;
 }
 
+//for less requests at mobile size
+const getLimit = () => {
+  console.log('window.innerWidth:', window.innerWidth);
+  console.log('limit:', window.innerWidth < 768 ? 12 : 30);
+  return window.innerWidth < 768 ? 12 : 30;
+}
 
 const buildFeatureCollection = () => {
   featureCollection.value = {
@@ -115,20 +120,18 @@ const buildFeatureCollection = () => {
   console.log(featureCollection.value);
 }
 
-
 const updateLocales = async () => {
-  if(!map){ //in case user leaves page before map is fully loaded, this prevents error in console
-    return;
-  }
+  if (!map) return; //in case user leaves page before map is fully loaded, this prevents error in console
   const bounds = map.getBounds();
-
   const boundingBoxCoor = {
     sw: bounds.getSouthWest(),
     ne: bounds.getNorthEast()
   }
-  await localeStore.getLocaleList(boundingBoxCoor);
+  await localeStore.getLocaleList(boundingBoxCoor, getLimit());
   buildFeatureCollection();
 }
+
+
 
 const refreshMap = () => {
   if (!map.getSource('locale-data')) return;
@@ -456,9 +459,20 @@ onMounted(async () => {
         'icon-anchor': 'bottom',
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
+
+        'text-field': ['get', 'name'],
+        'text-size': 11,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.1],  // leicht unter dem Icon
+        'text-allow-overlap': false,
+        'text-ignore-placement': false,
+        'text-optional': true,
       },
       paint: {
         'icon-opacity': 1.0,
+        'text-color': '#292929',
+        'text-halo-color': '#ffffff',
+        'text-halo-width': 1.5,
       }
     });
 
@@ -564,6 +578,14 @@ onMounted(async () => {
     });
 
   map.addControl(geolocate, 'bottom-left');
+
+  map.on('mouseenter', 'locales', () => {
+    map.getCanvas().style.cursor = 'pointer';
+  });
+
+  map.on('mouseleave', 'locales', () => {
+    map.getCanvas().style.cursor = '';
+  });
 
   //show LocaleDetails when clicking on locale symbol on map
   let clickedOnLocale = false;
