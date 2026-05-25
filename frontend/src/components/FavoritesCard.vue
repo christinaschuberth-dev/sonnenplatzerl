@@ -9,10 +9,13 @@
 </script>
 
 <template>
-  <div class="card">
-    <h2>{{ props.category }}</h2>
-    <AddPinButton v-if="category === 'Eigene Pins'" />
-    <div class="items-grid">
+  <div class="card card-fav">
+    <div class="d-flex w-100 justify-content-between align-items-center">
+      <h2>{{ props.category }}</h2>
+      <AddPinButton v-if="category === 'Eigene Pins'" />
+    </div>
+
+    <div class="d-flex flex-wrap">
       <FavoritesElement
           v-if="category !== 'Eigene Pins'"
           v-for="item in props.items"
@@ -33,6 +36,7 @@
   h2 {
     font-size: 1.7rem;
     font-weight: bold;
+    margin-bottom: 0;
   }
 
   .items-grid {

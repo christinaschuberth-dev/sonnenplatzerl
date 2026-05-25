@@ -11,8 +11,11 @@
 <template>
   <div class="card-element" style="width: 16rem;">
     <div class="card-body">
-      <h5 class="card-title">{{ item.name }}</h5>
-      <FavoriteStatusIcon :localeId="item.localeId"></FavoriteStatusIcon>
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="card-title">{{ item.name }}</h5>
+        <FavoriteStatusIcon :localeId="item.localeId"></FavoriteStatusIcon>
+      </div>
+
       <p class="card-text">
         <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
         {{ item.streetname !== 'null' ? item.streetname + ', ' : '' }}{{ item.postcode !== 'null' ? item.postcode + ' ' : '' }}{{ 'Wien' }}
@@ -27,7 +30,6 @@
   h5 {
     font-size: 1rem;
     font-weight: bold;
-    margin-bottom: 1rem;
   }
 
   p {

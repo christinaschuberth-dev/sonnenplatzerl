@@ -14,9 +14,6 @@ function goToAddPin() {
 
 <style scoped>
   .add-pin-btn {
-    position: absolute;
-    top: 0.8rem;
-    right: 0.8rem;
     width: 35px;
     height: 35px;
     border-radius: 50%;

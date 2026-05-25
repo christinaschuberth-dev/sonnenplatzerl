@@ -5,15 +5,18 @@ const SERVER = '/api/user';
 
 export const useFavoritesStore = defineStore('favorites', {
     state: () => ({
-        isFavorite: false,
+        isFavorite: {},
         favorites: [],
         pins: []
     }),
     actions: {
+        isFavorite(localeId) {
+          return this.isFavorite[localeId] ?? false; //?? returns false if null or undefined
+        },
         async checkIfFavorite(localeId) {
             try {
                 const response = await axios.get(`${SERVER}/favorites/${localeId}`);
-                this.isFavorite = response.data;
+              this.isFavorite[localeId] = response.data;
             } catch (err) {
                 console.warn('Fehler beim Prüfen des Favoriten-Status:', err)
             }
@@ -22,6 +25,9 @@ export const useFavoritesStore = defineStore('favorites', {
             try {
                 const response = await axios.get(`${SERVER}/favorites`);
                 this.favorites = response.data;
+                this.favorites.forEach(f => {
+                  this.isFavorite[f.localeId] = true;
+                })
             } catch (err) {
                 console.warn('Fehler beim Laden der Favoriten:', err)
             }
@@ -29,7 +35,7 @@ export const useFavoritesStore = defineStore('favorites', {
         async addFavorite(localeId) {
             try {
                 await axios.post(`${SERVER}/favorites/${localeId}`);
-                this.isFavorite = true;
+                this.isFavorite[localeId] = true;
             } catch (err) {
                 console.warn('Fehler beim Hinzufügen des Favoriten:', err)
             }
@@ -37,7 +43,7 @@ export const useFavoritesStore = defineStore('favorites', {
         async removeFavorite(localeId) {
             try {
                 await axios.delete(`${SERVER}/favorites/${localeId}`);
-                this.isFavorite = false;
+                this.isFavorite[localeId] = false;
             } catch (err) {
                 console.warn('Fehler beim Entfernen des Favoriten:', err)
             }

@@ -68,7 +68,7 @@ const userRegisterForm = async () => {
 </script>
 
 <template>
-  <div class="container-vh-100 vw-100  d-flex flex-column align-items-center  border-dark mt-2 px-5">
+  <div class="container-vh-100 vw-100  d-flex flex-column align-items-center  border-dark mt-2 px-5 container-width">
 
     <form class="column g-3 w-100 my-4"  @submit.prevent="userRegisterForm">
 
@@ -131,7 +131,7 @@ const userRegisterForm = async () => {
 
       </div>
 
-      <button type="submit" class="btn btn-primary mb-3 w-100">Jetzt Registrieren</button>
+      <button type="submit" class="btn btn-form mb-3 w-100">Jetzt Registrieren</button>
 
     </form>
 
