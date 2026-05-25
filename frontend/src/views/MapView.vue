@@ -40,6 +40,9 @@ import infoIcon from "@/assets/icons/info.png";
 import checkIcon from "@/assets/icons/check.png";
 import deleteIcon from "@/assets/icons/delete.png";
 import finishFlagIcon from "@/assets/icons/finish.png";
+import {useOutdoorAreaStore} from "@/stores/outdoorAreaStore.js";
+import {useRoute, useRouter} from "vue-router";
+import SunSlider from "@/components/SunSlider.vue";
 
 const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
@@ -815,6 +818,7 @@ onUnmounted(() => {
     </div>
   </div>
 
+  <SunSlider/>
 </template>
 
 <style scoped>
