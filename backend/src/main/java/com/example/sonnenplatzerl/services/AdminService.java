@@ -35,12 +35,20 @@ public class AdminService {
                 .toList();
     }
 
-    public void approveOutline(int id) {
-        PendingOutline pending = pendingOutlineRepository.findById(id).orElseThrow();
-        pending.getLocale().setOutline(pending.getOutline());
-        localeRepository.save(pending.getLocale());
-        pendingOutlineRepository.delete(pending);
-    }
+  public void approveOutline(int id) {
+    PendingOutline pending = pendingOutlineRepository.findById(id).orElseThrow();
+
+    org.locationtech.jts.geom.Geometry jtsGeometry = pending.getOutline();
+    org.locationtech.jts.geom.Point centroid = jtsGeometry.getCentroid();
+
+    pending.getLocale().setOutline(jtsGeometry);
+    //calc center Lat and Long for polygon
+    pending.getLocale().setCenterLat(centroid.getY());
+    pending.getLocale().setCenterLng(centroid.getX());
+
+    localeRepository.save(pending.getLocale());
+    pendingOutlineRepository.delete(pending);
+  }
 
     public void rejectOutline(int id) {
         pendingOutlineRepository.deleteById(id);

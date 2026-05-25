@@ -13,4 +13,6 @@ public class LocaleOutlineDTO {
 
   private int id;
   private String outline;
+  private Double centerLat;
+  private Double centerLng;
 }

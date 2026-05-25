@@ -51,7 +51,7 @@ public interface LocaleJpaRepository extends JpaRepository<Locale, Integer> {
 
   //Only id + outline column -> gives also back NULL to filter in frontend
   @Query(value = """
-  SELECT l.locale_id, l.outline
+  SELECT l.locale_id, l.outline, l.center_lat, l.center_lng
   FROM locale l
   WHERE l.locale_id IN (:idList)
   """, nativeQuery = true)

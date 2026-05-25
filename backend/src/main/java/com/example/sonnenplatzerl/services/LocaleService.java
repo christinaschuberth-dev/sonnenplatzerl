@@ -9,6 +9,7 @@ import com.example.sonnenplatzerl.enums.OutlineStatus;
 import com.example.sonnenplatzerl.mapper.LocaleMap;
 import com.example.sonnenplatzerl.repositories.LocaleJpaRepository;
 import com.example.sonnenplatzerl.repositories.PendingOutlineJpaRepository;
+import org.geolatte.geom.jts.JTS;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -64,19 +65,17 @@ public class LocaleService {
 
   }
 
-
-
-
   public List<LocaleOutlineDTO> getLocaleOutlineList(List<Integer> idList) {
-
-    return localeRepository.findOutlinesByIds(idList) //get all Outline elements
+    return localeRepository.findOutlinesByIds(idList)
             .stream()
             .map(locale -> new LocaleOutlineDTO(
                     locale.getLocaleId(),
-                    localeMapper.localeToGeoJson(locale.getOutline()) //either give back null for no outline element or the String of Polygon or Multipolygon
+                    localeMapper.localeToGeoJson(locale.getOutline()),
+                    locale.getCenterLat(),
+                    locale.getCenterLng()
             ))
-            .toList(); //give back DTOList with geoJSON format
-  };
+            .toList();
+  }
 
   public void submitOutline(int localeId, OutlineRequestDTO outlineRequestDTO) {
     try {

@@ -73,6 +73,12 @@ const showList = ref(false);
 const searchInput = ref('');
 const infoOpen = ref(false);
 
+
+//teste datum
+const testDate = ref(new Date());
+
+const zoomTooLow = ref(false);
+
 //Admin Review----------------------------------------------------
 const pendingOutlineStore = usePendingOutlineStore();
 const isAdminReview = computed(() => route.query.mode === 'adminReview');
@@ -95,7 +101,7 @@ const buildFeatureCollection = () => {
       },
       properties: {
         label: locale.category.name,
-        inSun: null,
+        inSun: inSunMap.value[locale.localeId] ?? null,
         hasOutdoor: locale.outdoorSeating,
         name: locale.name,
         city: locale.city,
@@ -461,7 +467,7 @@ onMounted(async () => {
     // SHADE - MAP --------------------------------------------------------------------------------------------
     shadeMap = new ShadeMap({
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
-      date: new Date(),
+      date: testDate.value, //new Date(), TODO: change to new date again testDate just testing
       color: 'rgb(4,23,57)',
       opacity: 0.2,
       terrainSource: {
@@ -481,21 +487,38 @@ onMounted(async () => {
     }).addTo(map);
 
     shadeMap.on('idle', async () => {
+      const currentZoom = map.getZoom();
+
+      // Unter Zoom 15 keine Berechnung – Gebäudedaten zu ungenau
+      if (currentZoom < 15) {
+        localeStore.locales.forEach(locale => {
+          inSunMap.value[locale.localeId] = null;
+        });
+        buildFeatureCollection();
+        map.getSource('locale-data').setData(featureCollection.value);
+        return;
+      }
+
       const mapCanvas = map.getCanvas();
       const rect = mapCanvas.getBoundingClientRect();
 
-      // Direkt über Store iterieren, nicht über featureCollection
       for (const locale of localeStore.locales) {
-        const point = map.project([locale.location.lng, locale.location.lat]);
+        const outlineData = localeStore.outlines.find(o => o.id === locale.localeId);
+        const coordToCheck = (outlineData?.centerLat && outlineData?.centerLng)
+            ? { lat: outlineData.centerLat, lng: outlineData.centerLng }
+            : { lat: locale.location.lat, lng: locale.location.lng };
 
+        const point = map.project([coordToCheck.lng, coordToCheck.lat]);
         const x = Math.round(point.x + rect.left);
         const y = Math.round(point.y + rect.top);
 
         const inTheSun = await shadeMap.isPositionInSun(x, y);
-
-        // localeId ist hier verfügbar weil wir direkt aus dem Store lesen
         inSunMap.value[locale.localeId] = inTheSun;
       }
+
+      featureCollection.value.features.forEach(f => {
+        f.properties.inSun = inSunMap.value[f.properties.localeId] ?? null;
+      });
 
       map.getSource('locale-data').setData(featureCollection.value);
     });
@@ -595,6 +618,9 @@ onMounted(async () => {
 
   // MOVE - MAP ------------------------------------------------------------------------------------------
   map.on('moveend', async () => {
+
+    zoomTooLow.value = map.getZoom() < 15;
+
     const bounds = map.getBounds();
     currentBounds.value = {
       sw: bounds.getSouthWest(),
@@ -804,11 +830,55 @@ onUnmounted(() => {
         📋 Zurück zur Liste
       </button>
     </div>
+
+    <div v-if="zoomTooLow && !isPicker" class="zoom-hint">
+      <span class="material-symbols-rounded">zoom_in</span>
+      Reinzoomen für Sonnenstatus
+    </div>
+
+<!--TODO: just for testing-->
+    <div v-if="!isPicker" class="time-picker-debug">
+      <input
+          type="datetime-local"
+          @change="e => {
+      testDate.value = new Date(e.target.value);
+      shadeMap?.setDate(testDate.value);
+    }"
+      />
+    </div>
   </div>
 
 </template>
 
 <style scoped>
+
+.zoom-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.7);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.time-picker-debug {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 10;
+  background: white;
+  padding: 0.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
 
 .material-symbols-rounded {
   font-size: 18px;

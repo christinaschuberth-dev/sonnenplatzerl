@@ -36,6 +36,12 @@ public class Locale {
     private boolean outdoorSeating;
     private String websiteLink;
     private String email;
+
+    @Column
+    private Double centerLat;
+    @Column
+    private Double centerLng;
+
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;

@@ -8,6 +8,7 @@ public interface LocaleOutline {
 
   Integer getLocaleId();
   org.geolatte.geom.Geometry getOutline();
-  //Geometry getOutline();
+  Double getCenterLat();
+  Double getCenterLng();
 
 }
