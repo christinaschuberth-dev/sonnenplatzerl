@@ -39,8 +39,12 @@ const pinMap = {
 
 
 const icon = computed(() => {
+  console.log('category prop:', props.category);
+  console.log('lowercase:', props.category?.toLowerCase());
   const pins = pinMap[props.category?.toLowerCase()];
- //if (!pins) return basicPin;
+  console.log('pins:', pins);
+  if (!pins) console.warn('Unbekannte Kategorie:', props.category);
+  if (!pins) return starCircle;
   if (!props.hasOutdoor) return pins.disabled;
   return props.inSun ? pins.sun : pins.dark;
 });
@@ -49,10 +53,11 @@ const altText = computed(() => {
   if (!props.hasOutdoor) return 'Kein Außenbereich';
   return props.inSun ? 'Sonnig' : 'Im Schatten';
 });
+
 </script>
 
 <template>
-  <img class="sun-status-icon" :src="icon" :alt="altText" />
+  <img v-if="icon" class="sun-status-icon" :src="icon" :alt="altText" />
 </template>
 
 <style scoped>

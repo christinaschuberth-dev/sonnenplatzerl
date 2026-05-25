@@ -76,9 +76,13 @@ const getIcon = (locale) => {
           :src="getIcon(locale)"
           class="locale-icon"
       />
-      <div class="ms-2">
+      <div class="ms-3">
         <div>{{ locale.name }}</div>
-        <div>{{ locale.outdoorSeating }}</div>
+        <div class="d-flex">
+          <div><span>{{locale.streetname}},</span></div>
+          <div class="ms-1"> <span>{{ locale.city }}</span></div>
+        </div>
+
       </div>
     </div>
   </div>

@@ -70,6 +70,7 @@ const isOutdoorPicker = computed(() => route.query.mode === 'outdoor');
 const showLocaleDetails = ref(false);
 const showList = ref(false);
 const searchInput = ref('');
+const infoOpen = ref(false);
 
 
 
@@ -537,7 +538,10 @@ onMounted(async () => {
 
     const categories = ['restaurant', 'cafe', 'bar', 'pub'];
 
-    if (categories.includes(currentCategory.value)) { //currentCategory is emitted from searchbar
+    if (currentCategory.value === 'favorites') {
+      buildFeatureCollection();
+
+    } else if (categories.includes(currentCategory.value)) { //currentCategory is emitted from searchbar
       await localeStore.getLocaleListFromCategory(currentBounds.value, currentCategory.value);
       buildFeatureCollection();
 
@@ -675,7 +679,14 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <div class="d-flex gap-2 info-container">
+      <!-- Collapsable Info -->
+      <div class="info-toggle" @click="infoOpen = !infoOpen">
+        <img :src="infoIcon" class="infoImg"/>
+        <span>{{ infoOpen ? 'Info ausblenden' : 'Info anzeigen' }}</span>
+        <span class="material-symbols-rounded blackIcon">{{ infoOpen ? 'expand_less' : 'expand_more' }}</span>
+      </div>
+
+      <div v-if="infoOpen" class="d-flex gap-2 info-container">
         <div><img :src="infoIcon" class="infoImg"/></div>
         <div class="d-flex flex-column">
           <div><p class="bold-p"><b>Karte verschieben, um weitere Punkte anzugeben.</b></p></div>
@@ -683,16 +694,15 @@ onUnmounted(() => {
         </div>
       </div>
 
-
       <button class="d-flex align-items-center justify-content-center gap-2 mt-2 btn btn-drawPolygon text-white w-100 mb-2" @click="confirmCoordinate">
-        <span class="material-symbols-rounded">
-        check
-        </span>
+        <span class="material-symbols-rounded">check</span>
         Koordinate bestätigen
       </button>
-      <div class="d-flex w-100 justify-content-between">
+
+      <!-- Buttons: Row auf Desktop, Column auf Mobile -->
+      <div class="d-flex action-buttons w-100 justify-content-between">
         <button
-            class="btn  btn-drawPolygon outline text-red w-auto  mb-2 d-flex gap-2 align-items-center justify-content-center"
+            class="btn btn-drawPolygon outline text-red w-auto mb-2 d-flex gap-2 align-items-center justify-content-center"
             :disabled="outdoorAreaStore.coordinates.length === 0"
             @click="removeCoordinate">
           <span class="material-symbols-rounded redIcon">delete</span>
@@ -702,24 +712,20 @@ onUnmounted(() => {
             class="btn btn-drawPolygon outline w-auto mb-2 d-flex gap-2 align-items-center justify-content-center"
             :disabled="outdoorAreaStore.coordinates.length < 3"
             @click="finish">
-          <span class="material-symbols-rounded blackIcon">
-          flag
-          </span>
+          <span class="material-symbols-rounded blackIcon">flag</span>
           Fertig
         </button>
       </div>
+
       <div>
         <button @click="cancelOutdoorPicker" class="btn btn-drawPolygon outline w-100 d-flex align-items-center justify-content-center">
-          <span class="material-symbols-rounded blackIcon">
-          close
-          </span>
+          <span class="material-symbols-rounded blackIcon">close</span>
           Aktivität abbrechen
         </button>
       </div>
-
     </div>
-
   </div>
+
 </template>
 
 <style scoped>
@@ -748,6 +754,16 @@ onUnmounted(() => {
 
   }
 
+}
+
+.info-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: #515151;
 }
 
 .outline{
@@ -878,6 +894,25 @@ onUnmounted(() => {
     left: unset;
     transform: none;
     width: auto;
+  }
+
+  .picker-buttons {
+    bottom: 1rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    max-width: 100%;
+    padding: 1rem;
+    border-radius: 1rem;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+
+  .action-buttons button {
+    width: 100% !important;
   }
 }
 

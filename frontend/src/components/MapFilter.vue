@@ -25,16 +25,18 @@ const loggedIn = async () => {
   if (userStore.jwt === null) {
     router.push({ name: 'login' });
     return;
-  } else {
-    await favoritesStore.getFavorites();
   }
+  await favoritesStore.getFavorites();
+  localeStore.locales = favoritesStore.favorites;
+  emit('category', 'favorites');
+  emit('localesUpdated');
 }
 
 
 </script>
 
 <template>
-  <div class="d-flex gap-1 mt-2 flex-wrap">
+  <div class="d-flex gap-2 mt-2 flex-wrap">
     <button class="btn btn-filter" @click="filterByCategory('restaurant')" > <img class="filterImg" src="@/assets/downloadIcons/lunch.png"> Restaurant</button>
     <button class="btn btn-filter align-items-center" @click="filterByCategory('pub')"><img class="filterImg" src="@/assets/downloadIcons/beer-mug.png">Pub</button>
     <button class="btn btn-filter" @click="filterByCategory('cafe')"> <img class="filterImg" src="@/assets/downloadIcons/coffee-beans.png"> Cafè</button>
@@ -47,14 +49,13 @@ const loggedIn = async () => {
 
 <style scoped>
 .d-flex {
-  display: inline-flex !important;
+  display: flex !important;
   flex-wrap: nowrap !important;
   gap: 6px;
 }
 
-
 .btn-filter {
-  white-space: nowrap; /* Button-Text nicht umbrechen */
-  flex-shrink: 0;      /* Buttons nicht verkleinern */
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 </style>

@@ -63,6 +63,7 @@
         </div>
          <div class="d-flex gap-2 align-items-center">
             <SunStatusIcon
+                v-if="locale && category"
                 :category="category"
                 :inSun="inSun"
                 :hasOutdoor="locale.outdoorSeating ?? false"
@@ -146,5 +147,7 @@ li, li a, .locale-data, .locale-data-box .list-inline-item {
 
 a:hover { color: #FF6D00; }
 
-.locale-details-wrapper { width: 100%; }
+.locale-details-wrapper {
+  width: 100%;
+}
 </style>

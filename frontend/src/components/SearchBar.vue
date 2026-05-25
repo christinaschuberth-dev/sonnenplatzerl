@@ -124,6 +124,7 @@ const confirmSearch = () => {
   scrollbar-width: none;
   -ms-overflow-style: none;
   width: 100%;
+  max-width: 100vw;
 }
 
 
