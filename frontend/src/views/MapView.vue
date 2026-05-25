@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, onBeforeMount, computed } from 'vue'
+import { ref, onMounted, onUnmounted, onBeforeMount, computed, watch } from 'vue'
 import mapboxgl from 'mapbox-gl'
 import ShadeMap from 'mapbox-gl-shadow-simulator'
 import 'mapbox-gl/dist/mapbox-gl.css'
@@ -7,6 +7,7 @@ import {useLocaleStore} from "@/stores/locale.js";
 import {useNotificationStore} from "@/stores/notificationStore.js";
 import {useNewPinStore} from "@/stores/newPinStore.js";
 import { usePendingOutlineStore } from '@/stores/pendingOutlineStore.js'
+import { useShadeMapStore } from '@/stores/shadeMapStore.js'
 
 import SearchBar from "@/components/SearchBar.vue";
 import basicPin from "@/assets/icons/basicPin.png";
@@ -55,6 +56,16 @@ const showLocaleDetails = ref(false);
 //Admin Review----------------------------------------------------
 const pendingOutlineStore = usePendingOutlineStore();
 const isAdminReview = computed(() => route.query.mode === 'adminReview');
+//----------------------------------------------------------------
+
+//Sun Slider------------------------------------------------------
+const shadeMapStore = useShadeMapStore();
+
+watch(() => shadeMapStore.currentDate, (newDate) => {
+  if (shadeMap) {
+    shadeMap.setDate(newDate);
+  }
+})
 //----------------------------------------------------------------
 
 
