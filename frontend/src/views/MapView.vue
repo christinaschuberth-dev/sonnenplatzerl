@@ -884,9 +884,6 @@ onUnmounted(() => {
             :inSunMap="inSunMap"/>
 
       </div>
-      <div class="searchOverlayUser">
-        <button  class="btn btn-transparent user-profile-btn" @click="userProfil"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
-      </div>
     </div>
 
     <SidePanel
