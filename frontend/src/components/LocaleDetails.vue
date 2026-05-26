@@ -9,6 +9,8 @@
   import {computed, ref} from "vue";
   import { useRoute, useRouter } from 'vue-router';
   import {useFavoritesStore} from "@/stores/favoritesStore.js";
+  import { getCategoryName } from '@/utils/categoryHelper.js'
+  import {formatAddress} from "@/utils/addressHelper.js";
 
   const props = defineProps({
     inSunMap: {
@@ -68,14 +70,12 @@
                 :inSun="inSun"
                 :hasOutdoor="locale.outdoorSeating ?? false"
             />
-            <h6 class="card-title">{{ locale.category.name }}</h6>
+            <h6 class="card-title">{{ getCategoryName(locale.category.name) }}</h6>
           </div>
 
 
         <p class="locale-data ps-3 mt-4">
-          <span v-if="notNull(locale.streetname)">{{ locale.streetname }}, </span>
-          <span v-if="notNull(locale.postcode)">{{ locale.postcode }} </span>
-          <span v-if="notNull(locale.city)">{{ ' ' }}{{ locale.city }}</span>
+          {{ formatAddress(locale.streetname, locale.postcode, locale.city) }}
         </p>
 
         <div class="locale-data-box ps-3">

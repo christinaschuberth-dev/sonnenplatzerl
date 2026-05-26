@@ -7,10 +7,9 @@ import {useLocaleStore} from "@/stores/locale.js";
 import {useNotificationStore} from "@/stores/notificationStore.js";
 import {useNewPinStore} from "@/stores/newPinStore.js";
 import {useUserStore} from "@/stores/user.js";
-import { useRoute, useRouter } from 'vue-router'
-import { useOutdoorAreaStore } from '@/stores/outdoorAreaStore'
 import {useFavoritesStore} from "@/stores/favoritesStore.js";
 import { usePendingOutlineStore } from '@/stores/pendingOutlineStore.js'
+import { useShadeMapStore } from '@/stores/shadeMapStore.js'
 
 import SearchBar from "@/components/SearchBar.vue";
 import basicPin from "@/assets/icons/basicPin.png";
@@ -41,6 +40,9 @@ import infoIcon from "@/assets/icons/info.png";
 import checkIcon from "@/assets/icons/check.png";
 import deleteIcon from "@/assets/icons/delete.png";
 import finishFlagIcon from "@/assets/icons/finish.png";
+import {useOutdoorAreaStore} from "@/stores/outdoorAreaStore.js";
+import {useRoute, useRouter} from "vue-router";
+import SunSlider from "@/components/SunSlider.vue";
 
 const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
@@ -81,6 +83,16 @@ const zoomTooLow = ref(false);
 //Admin Review----------------------------------------------------
 const pendingOutlineStore = usePendingOutlineStore();
 const isAdminReview = computed(() => route.query.mode === 'adminReview');
+//----------------------------------------------------------------
+
+//Sun Slider------------------------------------------------------
+const shadeMapStore = useShadeMapStore();
+
+watch(() => shadeMapStore.currentDate, (newDate) => {
+  if (shadeMap) {
+    shadeMap.setDate(newDate);
+  }
+})
 //----------------------------------------------------------------
 
 
@@ -870,6 +882,7 @@ onUnmounted(() => {
     </div>
   </div>
 
+  <SunSlider/>
 </template>
 
 <style scoped>
