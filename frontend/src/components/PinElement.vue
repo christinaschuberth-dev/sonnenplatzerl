@@ -48,7 +48,7 @@ async function deletePin(pinId) {
 </template>
 <style scoped>
 .card-element {
-  width: 16rem;
+  width: 100%;
 }
 
 .card-body {

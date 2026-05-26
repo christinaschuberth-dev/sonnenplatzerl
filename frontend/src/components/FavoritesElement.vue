@@ -42,4 +42,17 @@
     margin-bottom: 0.7rem;
   }
 
+  .card-element {
+    width: 100%;
+  }
+
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    gap: 0.2rem;
+  }
+
+
 </style>

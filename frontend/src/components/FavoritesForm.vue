@@ -3,6 +3,7 @@
   import router from "@/router/index.js";
   import {ref} from "vue";
   import {useNewPinStore} from "@/stores/newPinStore.js";
+  import GoBackArrow from "@/components/GoBackArrow.vue";
 
   const newPinStore = useNewPinStore();
   const pinName = ref(newPinStore.name ?? '');
@@ -69,6 +70,8 @@
   <div class="page">
 
     <form class="form-card"  @submit.prevent="submitForm">
+      <GoBackArrow></GoBackArrow>
+
 
       <!--Pin Name-->
 
