@@ -5,6 +5,7 @@ import SunStatusIcon from "@/components/SunStatusIcon.vue";
 import {useFavoritesStore} from "@/stores/favoritesStore.js";
 import { useNewPinStore } from '@/stores/newPinStore.js'
 import { useRouter } from 'vue-router'
+import {getCategoryName} from "@/utils/categoryHelper.js";
 
 const props = defineProps(['item']);
 const weatherStore = useWeatherStore();
@@ -31,7 +32,7 @@ async function deletePin(pinId) {
       <h5 class="card-title">{{ item.pinName }}</h5>
       <p class="card-text">
         <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
-        {{ item.pinCategory }}
+        {{ getCategoryName(item.pinCategory) }}
       </p>
       <div class="card-actions">
         <button class="btn-icon" @click="deletePin(item.pinId)" title="Pin löschen">
