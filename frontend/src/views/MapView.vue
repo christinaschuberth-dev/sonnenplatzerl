@@ -43,6 +43,7 @@ import finishFlagIcon from "@/assets/icons/finish.png";
 import {useOutdoorAreaStore} from "@/stores/outdoorAreaStore.js";
 import {useRoute, useRouter} from "vue-router";
 import SunSlider from "@/components/SunSlider.vue";
+import IntroSlider from "@/components/IntroSlider.vue";
 
 const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
@@ -51,6 +52,7 @@ const userStore = useUserStore();
 const localeStore = useLocaleStore();
 const favoritesStore = useFavoritesStore();
 const showUserMenu = ref(false);
+const introRef = ref(null);
 
 const route = useRoute();
 const router = useRouter();
@@ -107,8 +109,6 @@ const handleInputValue = (newValue) => {
 
 //for less requests at mobile size
 const getLimit = () => {
-  console.log('window.innerWidth:', window.innerWidth);
-  console.log('limit:', window.innerWidth < 768 ? 12 : 30);
   return window.innerWidth < 768 ? 12 : 30;
 }
 
@@ -134,7 +134,6 @@ const buildFeatureCollection = () => {
     }))
   };
 
-  console.log(featureCollection.value);
 }
 
 
@@ -424,8 +423,6 @@ onMounted(async () => {
       sw: bounds.getSouthWest(),
       ne: bounds.getNorthEast()
     };
-
-    console.log(currentBounds.value);
 
     const loadIcon = (url, name) => new Promise((resolve, reject) => {
       const img = new Image();
@@ -770,10 +767,6 @@ onMounted(async () => {
       ne: bounds.getNorthEast()
     };
 
-
-
-    console.log(currentBounds.value);
-
     const categories = ['restaurant', 'cafe', 'bar', 'pub'];
 
     if (currentCategory.value === 'favorites') {
@@ -881,9 +874,7 @@ onUnmounted(() => {
             :inSunMap="inSunMap"/>
 
       </div>
-      <div class="searchOverlayUser">
-        <button  class="btn btn-transparent" @click="userProfil"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
-      </div>
+
     </div>
 
     <SidePanel
@@ -1001,9 +992,15 @@ onUnmounted(() => {
       Zoomen für Sonnenstatus
     </div>
 
+    <div class="searchOverlayUser d-flex gap-2 align-items-center">
 
-    <div class="searchOverlayUser">
-      <button class="btn btn-transparent" @click.stop="showUserMenu = !showUserMenu">
+      <!-- Intro button ------------------------------------>
+      <button class="btn btn-transparent p-0 d-flex align-items-center bg-white rounded-circle " @click="introRef.open()" title="Hilfe">
+        <span class="material-symbols-rounded" style="color: #000000; font-size: 28px;">info</span>
+      </button>
+
+
+      <button class="btn btn-transparent p-0" @click.stop="showUserMenu = !showUserMenu">
         <img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png">
       </button>
 
@@ -1036,9 +1033,12 @@ onUnmounted(() => {
             Abmelden
           </button>
         </template>
-
       </div>
     </div>
+
+    <IntroSlider ref="introRef" />
+
+
 
   </div>
 
@@ -1097,16 +1097,6 @@ onUnmounted(() => {
   pointer-events: none;
 }
 
-.time-picker-debug {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  z-index: 10;
-  background: white;
-  padding: 0.5rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-}
 
 .material-symbols-rounded {
   font-size: 18px;
@@ -1206,7 +1196,7 @@ onUnmounted(() => {
 
 .searchOverlayUser {
   position: absolute;
-  top: 20px;
+  top: 22px;
   right: 2rem;
   left: unset;
   transform: none;
@@ -1278,13 +1268,13 @@ onUnmounted(() => {
 
 @media (max-width: 767px) {
   .searchOverlay {
-    left: 0.5rem;
+    left: 0.2rem;
     width: calc(100% - 5rem);
   }
 
   .searchOverlayUser {
-    top: 15px;
-    right: 0rem;
+    top: 22px;
+    right: 0.2rem;
     left: unset;
     transform: none;
     width: auto;

@@ -25,8 +25,8 @@ export const useWeatherStore = defineStore ('weather', {
                 const response = await axios.get(SERVER);
                 this.cloudcover = response.data.current.cloud_cover;
                 this.isDay = response.data.current.is_day; //TODO: verbinden mit MapView für Nachtmodus auf der Karte
-                console.log('cloudcover' + this.cloudcover);
-                console.log('isDay' + this.isDay);
+                //console.log('cloudcover' + this.cloudcover);
+                //console.log('isDay' + this.isDay);
             } catch {
                 notificationStore.showMessage('Das aktuelle Wetter konnte nicht geladen werden.', 'error')
             }
