@@ -4,8 +4,8 @@ const SERVER = '/api/auth';
 
 export const useUserStore = defineStore('user', {
   state: () => ({
-    jwt: null,
-    role: null,
+    jwt: localStorage.getItem("jwt") || null,
+    role: localStorage.getItem("role") || null,
     error: null
   }),
   actions: {
