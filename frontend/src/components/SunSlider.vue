@@ -2,15 +2,6 @@
 import { ref, computed, onMounted, nextTick, watch } from 'vue';  //nextTick waits for DOM to be reloaded
 import { useShadeMapStore } from '@/stores/shadeMapStore.js';
 
-const props = defineProps({
-  showSlider: {
-    type: Boolean,
-    default: false
-  }
-})
-
-const emit = defineEmits(['update:showSlider'])
-
 const shadeMapStore = useShadeMapStore();
 const showSlider = ref(false);
 const mode = ref('time');
@@ -199,7 +190,7 @@ watch(showSlider, async (visible) => {
 </script>
 
 <template>
-  <button class="sun-toggle-btn" @click="showSlider = !showSlider">
+  <button :class="['sun-toggle-btn', { 'slider-open': showSlider }]" @click="showSlider = !showSlider">
     <img
         src="@/assets/sunIcon.svg"
         alt="Sonnensymbol zum Ausklappen der verstellbaren Schattenanzeige."
@@ -256,7 +247,7 @@ watch(showSlider, async (visible) => {
 <style scoped>
 .sun-toggle-btn {
   position: absolute;
-  bottom: 150px;
+  bottom: 105px;
   right: 15px;
   width: 35px;
   height: 35px;
@@ -267,6 +258,11 @@ watch(showSlider, async (visible) => {
   cursor: pointer;
   z-index: 2;
   box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: bottom 0.3s ease;
+}
+
+.sun-toggle-btn.slider-open {
+  bottom: calc(60px + 0.8rem + 2.5rem + 40px); /* Track-Höhe + Padding + Header + 20px Abstand */
 }
 
 .sun-slider-container {
@@ -384,7 +380,7 @@ watch(showSlider, async (visible) => {
 
 @media (min-width: 768px) {
   .sun-toggle-btn {
-    bottom: 250px;
+
     right: 40px;
   }
 }

@@ -96,13 +96,6 @@ watch(() => shadeMapStore.currentDate, (newDate) => {
     shadeMap.setDate(newDate);
   }
 })
-
-//Watcher für SunSlider und Location Buttons
-watch(showSlider, (visible) => {
-  const el = document.querySelector('.combined-control')
-  if (!el) return
-  el.classList.toggle('raised', visible)
-})
 //----------------------------------------------------------------
 
 
@@ -281,49 +274,6 @@ function updatePickerLine() {
       source: 'picker-line',
       paint: { 'line-color': '#FF6D00', 'line-width': 2 }
     })
-  }
-}
-
-//Location Button und Sunslider Button
-function createCombinedControl() {
-  return {
-    onAdd(map) {
-      this._map = map
-      this._container = document.createElement('div')
-      this._container.className = 'mapboxgl-ctrl mapboxgl-ctrl-group combined-control'
-
-      const geoBtn = document.createElement('button')
-      geoBtn.type = 'button'
-      geoBtn.className = 'combined-control-btn geo-btn'
-      geoBtn.title = 'Standort'
-      geoBtn.setAttribute('aria-label', 'Standort')
-      geoBtn.innerHTML = '<span class="mapboxgl-ctrl-icon" aria-hidden="true"></span>'
-
-      geoBtn.addEventListener('click', () => {
-        geolocate?.trigger()
-      })
-
-      const sunBtn = document.createElement('button')
-      sunBtn.type = 'button'
-      sunBtn.className = 'combined-control-btn sun-btn'
-      sunBtn.title = 'Sun Slider'
-      sunBtn.setAttribute('aria-label', 'Sun Slider')
-      sunBtn.textContent = '☀️'
-
-      sunBtn.addEventListener('click', () => {
-        showSlider.value = !showSlider.value
-      })
-
-      this._container.appendChild(geoBtn)
-      this._container.appendChild(sunBtn)
-      return this._container
-    },
-
-    onRemove() {
-      this._container?.remove()
-      this._map = undefined
-      this._container = undefined
-    }
   }
 }
 
@@ -641,9 +591,7 @@ onMounted(async () => {
   })
 
   //POSITION LOCATION BUTTON
-  const combinedControl = createCombinedControl()
-  map.addControl(combinedControl, 'bottom-right')
-  //map.addControl(geolocate, 'top-right');
+  map.addControl(geolocate, 'bottom-right');
 
 
   map.on('mouseenter', 'locales', () => {
@@ -925,7 +873,7 @@ onUnmounted(() => {
       Reinzoomen für Sonnenstatus
     </div>
 
-<!--TODO: just for testing-->
+<!--TODO: just for testing
     <div v-if="!isPicker" class="time-picker-debug">
       <input
           type="datetime-local"
@@ -934,13 +882,10 @@ onUnmounted(() => {
       shadeMap?.setDate(testDate.value);
     }"
       />
-    </div>
+    </div>-->
   </div>
 
-  <SunSlider
-     :showSlider="showSlider"
-     @update:showSlider="showSlider = $event"
-  />
+  <SunSlider />
 </template>
 
 <style scoped>
