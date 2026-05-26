@@ -190,18 +190,23 @@ watch(showSlider, async (visible) => {
 </script>
 
 <template>
-  <button class="sun-toggle-btn" @click="showSlider = !showSlider">☀️</button>
+  <button class="sun-toggle-btn" @click="showSlider = !showSlider">
+    <img
+        src="@/assets/sunIcon.svg"
+        alt="Sonnensymbol zum Ausklappen der verstellbaren Schattenanzeige."
+    >
+  </button>
 
   <div v-if="showSlider" class="sun-slider-container">
     <div class="slider-header">
       <button :class="['mode-btn', { active: mode === 'time' }]" @click="switchMode('time')">
-        🕐 Uhrzeit
+        Uhrzeit
       </button>
 
       <span class="center-label">{{ centerLabel }}</span>
 
       <button :class="['mode-btn', { active: mode === 'date' }]" @click="switchMode('date')">
-        📅 Datum
+        Datum
       </button>
     </div>
 
@@ -242,10 +247,10 @@ watch(showSlider, async (visible) => {
 <style scoped>
 .sun-toggle-btn {
   position: absolute;
-  bottom: 100px;
-  right: 10px;
-  width: 40px;
-  height: 40px;
+  bottom: 150px;
+  right: 15px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   border: none;
   background: white;
