@@ -132,6 +132,87 @@ const buildFeatureCollection = () => {
   console.log(featureCollection.value);
 }
 
+
+
+const moveMarkersToTop = () => {
+  if (!map || !map.getSource('locale-data')) return;
+  if (!map.getLayer('locales')) return;
+
+    map.removeLayer('locales');
+    map.addLayer({
+      id: 'locales',
+      source: 'locale-data',
+      type: 'symbol',
+      layout: {
+        'icon-image': [
+          'case',
+          // FAVORIT
+          ['==', ['get', 'isFavorite'], true],
+          ['case',
+            ['==', ['get', 'selected'], true], 'starPinSelected',
+            ['==', ['get', 'inSun'], true], 'starPin',
+            'starPinDark'
+          ],
+          // PUB
+          ['all', ['==', ['get', 'label'], 'pub'], ['==', ['get', 'selected'], true]],
+          'pubPinSelected',
+          ['==', ['get', 'label'], 'pub'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'pubPinDisabled',
+            ['==', ['get', 'inSun'], true], 'pubPin',
+            'pubPinDark'
+          ],
+          // BAR
+          ['all', ['==', ['get', 'label'], 'bar'], ['==', ['get', 'selected'], true]],
+          'barPinSelected',
+          ['==', ['get', 'label'], 'bar'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'barPinDisabled',
+            ['==', ['get', 'inSun'], true], 'barPin',
+            'barPinDark'
+          ],
+          // RESTAURANT
+          ['all', ['==', ['get', 'label'], 'restaurant'], ['==', ['get', 'selected'], true]],
+          'restaurantPinSelected',
+          ['==', ['get', 'label'], 'restaurant'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'restaurantPinDisabled',
+            ['==', ['get', 'inSun'], true], 'restaurantPin',
+            'restaurantPinDark'
+          ],
+          // CAFE
+          ['all', ['==', ['get', 'label'], 'cafe'], ['==', ['get', 'selected'], true]],
+          'cafePinSelected',
+          ['==', ['get', 'label'], 'cafe'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'cafePinDisabled',
+            ['==', ['get', 'inSun'], true], 'cafePin',
+            'cafePinDark'
+          ],
+          'basicPin'
+        ],
+        'icon-size': 0.6,
+        'icon-anchor': 'bottom',
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'text-field': ['get', 'name'],
+        'text-size': 11,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.1],
+        'text-allow-overlap': false,
+        'text-ignore-placement': false,
+        'text-optional': true,
+      },
+      paint: {
+        'icon-opacity': 1.0,
+        'text-color': '#292929',
+        'text-halo-color': '#ffffff',
+        'text-halo-width': 1.5,
+      }
+    });
+
+};
+
 const updateLocales = async () => {
   if (!map) return; //in case user leaves page before map is fully loaded, this prevents error in console
   const bounds = map.getBounds();
@@ -165,9 +246,7 @@ const reloadAllLocales = async () => {
 }
 
 const getOutlines = async () => {
-  //console.log(localeStore.locales)
   const ids = localeStore.locales.map(locale => locale.localeId);
-
   await localeStore.getLocaleOutlineList(ids);
 
   outlineCollection.value = {
@@ -176,9 +255,10 @@ const getOutlines = async () => {
         .filter(locale => locale.outline !== null)
         .map(locale => ({
           type: "Feature",
-          geometry: JSON.parse(locale.outline), //the typ will be sent in DTO
+          geometry: JSON.parse(locale.outline),
           properties: {
-            id: locale.id
+            id: locale.id,
+            inSun: inSunMap.value[locale.id] ?? null
           }
         }))
   };
@@ -290,7 +370,9 @@ onMounted(async () => {
       style: 'mapbox://styles/mapbox/standard',
       config: {
         basemap: {
+          lightPreset: 'day',
           //lightPreset: 'dusk',
+          showTransitLabels: false,
           showPointOfInterestLabels: false
         }
       },
@@ -311,6 +393,15 @@ onMounted(async () => {
   //One time when the map loads
   // ON LOAD --------------------------------------------------------------------------------------------
   map.on('load', async () => {
+
+    map.setConfigProperty('basemap', 'show3dObjects', false);
+    map.setConfigProperty('basemap', 'showAmbientOcclusion', false);
+
+    map.setLight({
+      anchor: 'viewport',
+      color: 'white',
+      intensity: 0,
+    });
 
     await updateLocales();
 
@@ -387,7 +478,11 @@ onMounted(async () => {
       type: 'fill',
       source: 'outlines',
       paint: {
-        'fill-color': 'rgba(255,0,54,0.5)',
+        'fill-color': [
+          'case',
+          ['==', ['get', 'inSun'], true], 'rgba(255, 180, 0, 0.5)', // Sonne → gelb/orange
+          'rgba(30, 60, 120, 0.5)'                                  // Schatten → blau
+        ],
         'fill-opacity': 1
       }
     });
@@ -418,7 +513,6 @@ onMounted(async () => {
       id: 'locales',
       source: 'locale-data',
       type: 'symbol',
-      slot: 'top',
       layout: {
         'icon-image': [
           'case',
@@ -495,7 +589,7 @@ onMounted(async () => {
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
       date: testDate.value, //new Date(), TODO: change to new date again testDate just testing
       color: 'rgb(4,23,57)',
-      opacity: 0.2,
+      opacity: 0.5,
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
@@ -512,7 +606,13 @@ onMounted(async () => {
       }
     }).addTo(map);
 
+    moveMarkersToTop();
+
     shadeMap.on('idle', async () => {
+
+      moveMarkersToTop();
+
+
       const currentZoom = map.getZoom();
 
       // Unter Zoom 15 keine Berechnung – Gebäudedaten zu ungenau
@@ -545,8 +645,12 @@ onMounted(async () => {
       featureCollection.value.features.forEach(f => {
         f.properties.inSun = inSunMap.value[f.properties.localeId] ?? null;
       });
-
       map.getSource('locale-data').setData(featureCollection.value);
+
+      outlineCollection.value.features.forEach(f => {
+        f.properties.inSun = inSunMap.value[f.properties.id] ?? null;
+      });
+      map.getSource('outlines').setData(outlineCollection.value);
     });
 
     //ADMIN REVIEW------------------------------------------------------------------------------------------
@@ -691,6 +795,8 @@ onMounted(async () => {
     map.getSource('locale-data').setData(featureCollection.value);
     await getOutlines();
     map.getSource('outlines').setData(outlineCollection.value);
+
+    moveMarkersToTop();
   });
 
 
