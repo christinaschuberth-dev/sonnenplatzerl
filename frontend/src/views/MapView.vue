@@ -53,6 +53,7 @@ const newPinStore = useNewPinStore();
 const userStore = useUserStore();
 const localeStore = useLocaleStore();
 const favoritesStore = useFavoritesStore();
+const showUserMenu = ref(false);
 
 const route = useRoute();
 const router = useRouter();
@@ -61,6 +62,10 @@ const router = useRouter();
 const mapContainer = ref(null);
 const selectedLocaleId = ref(null);
 let map = null;
+
+const closeUserMenu = (e) => {
+  showUserMenu.value = false;
+}
 
 const outlineCollection = ref();
 const mapFailed = ref(false);
@@ -135,6 +140,87 @@ const buildFeatureCollection = () => {
   console.log(featureCollection.value);
 }
 
+
+
+const moveMarkersToTop = () => {
+  if (!map || !map.getSource('locale-data')) return;
+  if (!map.getLayer('locales')) return;
+
+    map.removeLayer('locales');
+    map.addLayer({
+      id: 'locales',
+      source: 'locale-data',
+      type: 'symbol',
+      layout: {
+        'icon-image': [
+          'case',
+          // FAVORIT
+          ['==', ['get', 'isFavorite'], true],
+          ['case',
+            ['==', ['get', 'selected'], true], 'starPinSelected',
+            ['==', ['get', 'inSun'], true], 'starPin',
+            'starPinDark'
+          ],
+          // PUB
+          ['all', ['==', ['get', 'label'], 'pub'], ['==', ['get', 'selected'], true]],
+          'pubPinSelected',
+          ['==', ['get', 'label'], 'pub'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'pubPinDisabled',
+            ['==', ['get', 'inSun'], true], 'pubPin',
+            'pubPinDark'
+          ],
+          // BAR
+          ['all', ['==', ['get', 'label'], 'bar'], ['==', ['get', 'selected'], true]],
+          'barPinSelected',
+          ['==', ['get', 'label'], 'bar'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'barPinDisabled',
+            ['==', ['get', 'inSun'], true], 'barPin',
+            'barPinDark'
+          ],
+          // RESTAURANT
+          ['all', ['==', ['get', 'label'], 'restaurant'], ['==', ['get', 'selected'], true]],
+          'restaurantPinSelected',
+          ['==', ['get', 'label'], 'restaurant'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'restaurantPinDisabled',
+            ['==', ['get', 'inSun'], true], 'restaurantPin',
+            'restaurantPinDark'
+          ],
+          // CAFE
+          ['all', ['==', ['get', 'label'], 'cafe'], ['==', ['get', 'selected'], true]],
+          'cafePinSelected',
+          ['==', ['get', 'label'], 'cafe'],
+          ['case',
+            ['==', ['get', 'hasOutdoor'], false], 'cafePinDisabled',
+            ['==', ['get', 'inSun'], true], 'cafePin',
+            'cafePinDark'
+          ],
+          'basicPin'
+        ],
+        'icon-size': 0.6,
+        'icon-anchor': 'bottom',
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'text-field': ['get', 'name'],
+        'text-size': 11,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.1],
+        'text-allow-overlap': false,
+        'text-ignore-placement': false,
+        'text-optional': true,
+      },
+      paint: {
+        'icon-opacity': 1.0,
+        'text-color': '#292929',
+        'text-halo-color': '#ffffff',
+        'text-halo-width': 1.5,
+      }
+    });
+
+};
+
 const updateLocales = async () => {
   if (!map) return; //in case user leaves page before map is fully loaded, this prevents error in console
   const bounds = map.getBounds();
@@ -168,9 +254,7 @@ const reloadAllLocales = async () => {
 }
 
 const getOutlines = async () => {
-  //console.log(localeStore.locales)
   const ids = localeStore.locales.map(locale => locale.localeId);
-
   await localeStore.getLocaleOutlineList(ids);
 
   outlineCollection.value = {
@@ -179,9 +263,10 @@ const getOutlines = async () => {
         .filter(locale => locale.outline !== null)
         .map(locale => ({
           type: "Feature",
-          geometry: JSON.parse(locale.outline), //the typ will be sent in DTO
+          geometry: JSON.parse(locale.outline),
           properties: {
-            id: locale.id
+            id: locale.id,
+            inSun: inSunMap.value[locale.id] ?? null
           }
         }))
   };
@@ -293,7 +378,9 @@ onMounted(async () => {
       style: 'mapbox://styles/mapbox/standard',
       config: {
         basemap: {
+          lightPreset: 'day',
           //lightPreset: 'dusk',
+          showTransitLabels: false,
           showPointOfInterestLabels: false
         }
       },
@@ -314,6 +401,15 @@ onMounted(async () => {
   //One time when the map loads
   // ON LOAD --------------------------------------------------------------------------------------------
   map.on('load', async () => {
+
+    map.setConfigProperty('basemap', 'show3dObjects', false);
+    map.setConfigProperty('basemap', 'showAmbientOcclusion', false);
+
+    map.setLight({
+      anchor: 'viewport',
+      color: 'white',
+      intensity: 0,
+    });
 
     await updateLocales();
 
@@ -390,7 +486,11 @@ onMounted(async () => {
       type: 'fill',
       source: 'outlines',
       paint: {
-        'fill-color': 'rgba(255,0,54,0.5)',
+        'fill-color': [
+          'case',
+          ['==', ['get', 'inSun'], true], 'rgba(255, 180, 0, 0.5)', // Sonne → gelb/orange
+          'rgba(30, 60, 120, 0.5)'                                  // Schatten → blau
+        ],
         'fill-opacity': 1
       }
     });
@@ -421,7 +521,6 @@ onMounted(async () => {
       id: 'locales',
       source: 'locale-data',
       type: 'symbol',
-      slot: 'top',
       layout: {
         'icon-image': [
           'case',
@@ -498,7 +597,7 @@ onMounted(async () => {
       apiKey: import.meta.env.VITE_SHADEMAP_TOKEN,
       date: testDate.value, //new Date(), TODO: change to new date again testDate just testing
       color: 'rgb(4,23,57)',
-      opacity: 0.2,
+      opacity: 0.5,
       terrainSource: {
         tileSize: 256,
         maxZoom: 15,
@@ -515,7 +614,13 @@ onMounted(async () => {
       }
     }).addTo(map);
 
+    moveMarkersToTop();
+
     shadeMap.on('idle', async () => {
+
+      moveMarkersToTop();
+
+
       const currentZoom = map.getZoom();
 
       // Unter Zoom 15 keine Berechnung – Gebäudedaten zu ungenau
@@ -548,8 +653,12 @@ onMounted(async () => {
       featureCollection.value.features.forEach(f => {
         f.properties.inSun = inSunMap.value[f.properties.localeId] ?? null;
       });
-
       map.getSource('locale-data').setData(featureCollection.value);
+
+      outlineCollection.value.features.forEach(f => {
+        f.properties.inSun = inSunMap.value[f.properties.id] ?? null;
+      });
+      map.getSource('outlines').setData(outlineCollection.value);
     });
 
     //ADMIN REVIEW------------------------------------------------------------------------------------------
@@ -588,7 +697,7 @@ onMounted(async () => {
     },
     trackUserLocation: true,
     showUserHeading: true
-  })
+  });
 
   //POSITION LOCATION BUTTON
   map.addControl(geolocate, 'bottom-right');
@@ -694,6 +803,8 @@ onMounted(async () => {
     map.getSource('locale-data').setData(featureCollection.value);
     await getOutlines();
     map.getSource('outlines').setData(outlineCollection.value);
+
+    moveMarkersToTop();
   });
 
 
@@ -857,22 +968,80 @@ onUnmounted(() => {
 
     <!-- Admin Buttons -->
     <div v-if="isAdminReview" class="admin-buttons">
-      <button class="btn btn-success w-100 mb-2" @click="approve">
-        ✅ Bestätigen
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="circleImg">
+          <span class="material-symbols-rounded" style="color: #FF6D00; font-size: 30px;">rate_review</span>
+        </div>
+        <div class="d-flex flex-column">
+          <h5>Außenbereich prüfen</h5>
+          <p class="info-text">Bestätige oder verwirf den eingezeichneten Bereich</p>
+        </div>
+      </div>
+
+      <button class="d-flex align-items-center justify-content-center gap-2 mt-2 btn btn-drawPolygon text-white w-100 mb-2" @click="approve">
+        <span class="material-symbols-rounded">check_circle</span>
+        Bestätigen
       </button>
-      <button class="btn btn-danger w-100 mb-2" @click="reject">
-        ❌ Verwerfen
-      </button>
-      <button class="btn btn-secondary w-100" @click="router.push('/admin')">
-        📋 Zurück zur Liste
-      </button>
+
+      <div class="d-flex action-buttons w-100 justify-content-between">
+        <button
+            class="btn btn-drawPolygon outline text-red w-auto mb-2 d-flex gap-2 align-items-center justify-content-center"
+            @click="reject">
+          <span class="material-symbols-rounded redIcon">cancel</span>
+          Verwerfen
+        </button>
+        <button
+            class="btn btn-drawPolygon outline w-auto mb-2 d-flex gap-2 align-items-center justify-content-center"
+            @click="router.push('/admin')">
+          <span class="material-symbols-rounded blackIcon">list</span>
+          Zurück zur Liste
+        </button>
+      </div>
     </div>
 
     <div v-if="zoomTooLow && !isPicker" class="zoom-hint">
       <span class="material-symbols-rounded">zoom_in</span>
-      Reinzoomen für Sonnenstatus
+      Zoomen für Sonnenstatus
     </div>
 
+
+    <div class="searchOverlayUser">
+      <button class="btn btn-transparent" @click.stop="showUserMenu = !showUserMenu">
+        <img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png">
+      </button>
+
+      <div v-if="showUserMenu" class="user-menu" @click.stop>
+        <!-- Nicht eingeloggt -->
+        <template v-if="userStore.jwt === null">
+          <button class="btn user-menu-btn w-100" @click="router.push({ name: 'login' }); showUserMenu = false">
+            Einloggen
+          </button>
+        </template>
+
+        <!-- Eingeloggt als Admin -->
+        <template v-else-if="userStore.role === 'ROLE_ADMIN'">
+          <button class="btn user-menu-btn w-100" @click="router.push({ name: 'admin' }); showUserMenu = false">
+            Außenbereich bestätigen
+          </button>
+          <button class="btn user-menu-btn w-100 d-flex align-items-center ml-2" @click="userStore.logout(); showUserMenu = false">
+            <span class="material-symbols-rounded">logout</span>
+            Abmelden
+          </button>
+        </template>
+
+        <!-- Eingeloggt als normaler User -->
+        <template v-else>
+          <button class="btn user-menu-btn w-100" @click="router.push({ name: 'lieblingsLokale' }); showUserMenu = false">
+            Meine Favoriten
+          </button>
+          <button class="btn user-menu-btn w-100 d-flex align-items-center ml-2" @click="userStore.logout(); showUserMenu = false; router.push('/map')">
+            <span class="material-symbols-rounded">logout</span>
+            Abmelden
+          </button>
+        </template>
+
+      </div>
+    </div>
 <!--TODO: just for testing
     <div v-if="!isPicker" class="time-picker-debug">
       <input
@@ -885,10 +1054,43 @@ onUnmounted(() => {
     </div>-->
   </div>
 
-  <SunSlider />
+  <SunSlider/>
 </template>
 
 <style scoped>
+
+.user-menu-btn .material-symbols-rounded {
+  font-size: 18px;
+  color: #292929; /* schwarz statt weiß */
+}
+
+.user-menu {
+  position: absolute;
+  right: 1rem;
+  top: 55px;
+  background-color: rgba(255, 255, 255, 0.89);;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  padding: 8px;
+  z-index: 20;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-menu-btn {
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #292929;
+  white-space: nowrap;
+}
+
+.user-menu-btn:hover {
+  background-color: #f5f5f5;
+}
 
 .zoom-hint {
   position: absolute;
@@ -991,9 +1193,13 @@ onUnmounted(() => {
   height: 18px;
 }
 .circleImg{
+  display: flex;
+  justify-content: center;
+  align-items: center;
   padding: 5px;
   background-color: rgba(255, 109, 0, 0.33);
   border-radius: 50px;
+  width: 50px;
 }
 
 .imgPolygonDraw{
@@ -1068,7 +1274,18 @@ onUnmounted(() => {
     z-index: 1;
   }
 
-
+.admin-buttons {
+  position: absolute;
+  bottom: 5rem;
+  left: 2rem;
+  right: 10px;
+  max-width: 30rem;
+  background-color: rgb(255, 255, 255);
+  padding: 2rem 2rem;
+  border-radius: 2rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  z-index: 1;
+}
 
 
 @media (max-width: 767px) {
@@ -1101,6 +1318,25 @@ onUnmounted(() => {
   }
 
   .action-buttons button {
+    width: 100% !important;
+  }
+
+  .admin-buttons {
+    bottom: 1rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    max-width: 100%;
+    padding: 1rem;
+    border-radius: 1rem;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .admin-buttons .action-buttons {
+    flex-direction: column;
+  }
+
+  .admin-buttons .action-buttons button {
     width: 100% !important;
   }
 }

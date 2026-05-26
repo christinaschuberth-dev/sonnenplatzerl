@@ -11,34 +11,32 @@
 </script>
 
 <template>
-  <button class="go-map-btn">
-    <img
-        src="@/assets/BackArrow.svg"
-        @click="goToMap"
-        alt="Pfeil-Symbol zum Navigieren auf die Karte"
-    >
+  <button class="nav-btn" @click="goToMap">
+    <span class="material-symbols-rounded">arrow_back</span>
   </button>
 
 </template>
 
 <style scoped>
-.go-map-btn {
-  top: 0.8rem;
-  left: 0.8rem;
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  border: none;
-  background-color: #515151;
-  font-size: 2.5rem;
-  font-weight: bold;
-  cursor: pointer;
+.nav-btn {
   display: flex;
   align-items: center;
   justify-content: center;
+  background: white;
+  border: none;
+  border-radius: 50px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
 }
 
-.go-map-btn:hover {
-  color: #FF6D00;
+.nav-btn:hover {
+  background-color: #f5f5f5;
+}
+
+.material-symbols-rounded {
+  font-size: 20px;
+  color: #292929;
 }
 </style>

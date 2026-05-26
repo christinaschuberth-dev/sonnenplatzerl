@@ -2,6 +2,8 @@
   import { onMounted } from 'vue'
   import { useRouter } from 'vue-router'
   import { usePendingOutlineStore } from '@/stores/pendingOutlineStore.js'
+  import GoBackArrow from "@/components/GoBackArrow.vue";
+  import LogOutButton from "@/components/LogOutButton.vue";
 
   const router = useRouter();
   const pendingOutlineStore = usePendingOutlineStore();
@@ -17,6 +19,10 @@
 </script>
 
 <template>
+  <div class="d-flex justify-content-between p-3">
+    <GoBackArrow />
+    <LogOutButton />
+  </div>
   <div class="container mt-4">
     <h2>Pending Außenbereiche</h2>
 
@@ -24,28 +30,29 @@
       Keine pending Außenbereiche vorhanden. 🎉
     </div>
 
-    <div
-        v-for="(outline, index) in pendingOutlineStore.pendingOutlines"
-        :key="outline.id"
-        class="card mb-3">
-      <div class="card-body">
-        <h5 class="card-title">{{ outline.localeName }}</h5>
-        <p class="text-muted">Lokal ID: {{ outline.localeId }}</p>
-        <button class="btn btn-primary" @click="viewOutline(index)">
-          🗺️ Ansehen
-        </button>
+    <div class="d-flex flex-wrap">
+      <div
+          v-for="(outline, index) in pendingOutlineStore.pendingOutlines"
+          :key="outline.id"
+          class="card mb-3 ">
+        <div class="card-body">
+          <h5 class="card-title">{{ outline.localeName }}</h5>
+          <p class="text-muted">Lokal ID: {{ outline.localeId }}</p>
+          <button class="btn btn-primary" @click="viewOutline(index)">
+            🗺️ Ansehen
+          </button>
+        </div>
       </div>
     </div>
+
   </div>
 </template>
 
 <style scoped>
   .container {
-    max-width: 480px;
-    width: calc(100% - 32px);
-    margin: 1.5rem auto 0;
-    padding: 1.5rem 1rem;
-    background-color: rgba(194, 194, 194, 0.89);
+    margin: 1rem 1rem;
+    padding: 1.5rem 2rem;
+    background-color: #f3f3f3;
     border-radius: 15px;
     box-sizing: border-box;
 
@@ -53,7 +60,7 @@
   }
 
   h2 {
-    font-size: 18px;
+    font-size: 1.7rem;
     font-weight: 600;
     color: #1a1a1a;
     margin-bottom: 1.25rem;
@@ -68,7 +75,7 @@
   }
 
   .card-body {
-    padding: 1rem 1rem;
+    padding:  2rem 3rem;
   }
 
   .card-title {
@@ -84,21 +91,6 @@
     margin-bottom: 0.85rem;
   }
 
-  .btn-primary {
-    background-color: #f47b20;
-    border-color: #f47b20;
-    border-radius: 10px;
-    padding: 9px 18px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #ffffff;
-  }
 
-  .btn-primary:hover,
-  .btn-primary:focus {
-    background-color: #d96a10;
-    border-color: #d96a10;
-    box-shadow: none;
-  }
 
 </style>

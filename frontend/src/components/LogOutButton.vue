@@ -11,34 +11,34 @@
 </script>
 
 <template>
-  <button class="logout-btn btn btn-primary mb-3 w-20" @click="logout">
-    <img
-        src="@/assets/LogOutIcon.svg"
-        @click="logout"
-        alt="Symbol zum Ausloggen"
-    >
+  <button class="nav-btn" @click="logout">
+    <span class="material-symbols-rounded">logout</span>
+    Abmelden
   </button>
 </template>
 
 <style scoped>
-  .logout-btn{
-    top: 0.8rem;
-    right: 0.8rem;
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    border: none;
-    background-color: #515151;
-    font-size: 2.5rem;
-    font-weight: bold;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: white;
+  border: none;
+  border-radius: 50px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  padding: 0.6rem 1.2rem;
+  height: 42px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #292929;
+}
 
-  .logout-btn:hover {
-    color: #FF6D00;
-  }
+.nav-btn:hover {
+  background-color: #f5f5f5;
+}
 
+.material-symbols-rounded {
+  font-size: 20px;
+  color: #292929;
+}
 </style>
