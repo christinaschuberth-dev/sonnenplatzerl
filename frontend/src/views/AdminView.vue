@@ -40,5 +40,65 @@
 </template>
 
 <style scoped>
+  .container {
+    max-width: 480px;
+    width: calc(100% - 32px);
+    margin: 1.5rem auto 0;
+    padding: 1.5rem 1rem;
+    background-color: rgba(194, 194, 194, 0.89);
+    border-radius: 15px;
+    box-sizing: border-box;
+
+
+  }
+
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 1.25rem;
+  }
+
+  .card {
+    background: #ffffff;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    margin-bottom: 0.75rem;
+  }
+
+  .card-body {
+    padding: 1rem 1rem;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+  }
+
+  .text-muted {
+    font-size: 13px;
+    color: #888888;
+    margin-bottom: 0.85rem;
+  }
+
+  .btn-primary {
+    background-color: #f47b20;
+    border-color: #f47b20;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus {
+    background-color: #d96a10;
+    border-color: #d96a10;
+    box-shadow: none;
+  }
 
 </style>
