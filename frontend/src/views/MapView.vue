@@ -44,6 +44,9 @@ import {useOutdoorAreaStore} from "@/stores/outdoorAreaStore.js";
 import {useRoute, useRouter} from "vue-router";
 import SunSlider from "@/components/SunSlider.vue";
 
+const showSlider = ref(false);
+let geolocate = null;
+
 const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
 const newPinStore = useNewPinStore();
@@ -92,6 +95,13 @@ watch(() => shadeMapStore.currentDate, (newDate) => {
   if (shadeMap) {
     shadeMap.setDate(newDate);
   }
+})
+
+//Watcher für SunSlider und Location Buttons
+watch(showSlider, (visible) => {
+  const el = document.querySelector('.combined-control')
+  if (!el) return
+  el.classList.toggle('raised', visible)
 })
 //----------------------------------------------------------------
 
@@ -271,6 +281,49 @@ function updatePickerLine() {
       source: 'picker-line',
       paint: { 'line-color': '#FF6D00', 'line-width': 2 }
     })
+  }
+}
+
+//Location Button und Sunslider Button
+function createCombinedControl() {
+  return {
+    onAdd(map) {
+      this._map = map
+      this._container = document.createElement('div')
+      this._container.className = 'mapboxgl-ctrl mapboxgl-ctrl-group combined-control'
+
+      const geoBtn = document.createElement('button')
+      geoBtn.type = 'button'
+      geoBtn.className = 'combined-control-btn geo-btn'
+      geoBtn.title = 'Standort'
+      geoBtn.setAttribute('aria-label', 'Standort')
+      geoBtn.innerHTML = '<span class="mapboxgl-ctrl-icon" aria-hidden="true"></span>'
+
+      geoBtn.addEventListener('click', () => {
+        geolocate?.trigger()
+      })
+
+      const sunBtn = document.createElement('button')
+      sunBtn.type = 'button'
+      sunBtn.className = 'combined-control-btn sun-btn'
+      sunBtn.title = 'Sun Slider'
+      sunBtn.setAttribute('aria-label', 'Sun Slider')
+      sunBtn.textContent = '☀️'
+
+      sunBtn.addEventListener('click', () => {
+        showSlider.value = !showSlider.value
+      })
+
+      this._container.appendChild(geoBtn)
+      this._container.appendChild(sunBtn)
+      return this._container
+    },
+
+    onRemove() {
+      this._container?.remove()
+      this._map = undefined
+      this._container = undefined
+    }
   }
 }
 
@@ -577,19 +630,21 @@ onMounted(async () => {
 
   });
 
-    // LOCATION --------------------------------------------------------------------------------------------
-    // Add geolocate control to the map.
-    const geolocate = new mapboxgl.GeolocateControl({
-      positionOptions: {
-        enableHighAccuracy: true
-      },
-      // When active, map will receive updates to the device's location as it changes.
-      trackUserLocation: true,
-      // Arrow next to the location dot to indicate which direction the device is heading.
-      showUserHeading: true
-    });
+  // LOCATION --------------------------------------------------------------------------------------------
+  // Add geolocate control to the map.
+  geolocate = new mapboxgl.GeolocateControl({
+    positionOptions: {
+      enableHighAccuracy: true
+    },
+    trackUserLocation: true,
+    showUserHeading: true
+  })
 
-  map.addControl(geolocate, 'bottom-left');
+  //POSITION LOCATION BUTTON
+  const combinedControl = createCombinedControl()
+  map.addControl(combinedControl, 'bottom-right')
+  //map.addControl(geolocate, 'top-right');
+
 
   map.on('mouseenter', 'locales', () => {
     map.getCanvas().style.cursor = 'pointer';
@@ -771,7 +826,7 @@ onUnmounted(() => {
 
       </div>
       <div class="searchOverlayUser">
-        <button  class="btn btn-transparent" @click="userProfil"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
+        <button  class="btn btn-transparent user-profile-btn" @click="userProfil"><img class="userProfil" src="@/assets/downloadIcons/person-circle-outline.png"></button>
       </div>
     </div>
 
@@ -882,7 +937,10 @@ onUnmounted(() => {
     </div>
   </div>
 
-  <SunSlider/>
+  <SunSlider
+     :showSlider="showSlider"
+     @update:showSlider="showSlider = $event"
+  />
 </template>
 
 <style scoped>
@@ -1064,6 +1122,7 @@ onUnmounted(() => {
     right: 10px;
     z-index: 1;
   }
+
 
 
 

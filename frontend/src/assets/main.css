@@ -196,6 +196,50 @@ a{
     font-size: 0.8rem;
 }
 
+.mapboxgl-ctrl-top-right {
+    top: 430px !important;
+    right: 5px !important;
+    z-index: 20;
+    border-radius: 50% !important;
+}
+
+.mapboxgl-ctrl-top-right .mapboxgl-ctrl-geolocate {
+    width: 35px;
+    height: 35px;
+    border-radius: 50% !important;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+.mapboxgl-ctrl-top-right button.mapboxgl-ctrl-geolocate {
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: white !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25) !important;
+    padding: 0 !important;
+}
+
+.mapboxgl-ctrl-top-right .mapboxgl-ctrl-group {
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+.mapboxgl-ctrl-top-right .mapboxgl-ctrl-group > button {
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    border: none !important;
+    background: white !important;
+}
+
+.mapboxgl-ctrl-top-right .mapboxgl-ctrl-geolocate {
+    border-radius: 50% !important;
+}
+
 
 @media (min-width: 768px) {
     .container-width{
@@ -212,6 +256,15 @@ a{
         }
 
     }
+
+    .mapboxgl-ctrl-top-right {
+        top: 430px !important;
+        right: 30px !important;
+    }
+
+    .user-profile-btn {
+        padding-right: 0;
+    }
 }
 
 
@@ -222,3 +275,4 @@ a{
     right: 10px;
     z-index: 1;
 }
+

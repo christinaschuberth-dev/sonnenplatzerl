@@ -9,7 +9,7 @@ export const useAdminStore = defineStore('admin', {
         async getPendingOutlines() {
             try {
                 const response = await axios.get('/api/admin/pendingOutlines')
-                this.pendingOutlines = response.data
+                this.pendingOutlines = response.data;
             } catch (err) {
                 console.warn('Fehler beim Laden:', err)
             }

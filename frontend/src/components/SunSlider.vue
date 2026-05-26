@@ -2,6 +2,15 @@
 import { ref, computed, onMounted, nextTick, watch } from 'vue';  //nextTick waits for DOM to be reloaded
 import { useShadeMapStore } from '@/stores/shadeMapStore.js';
 
+const props = defineProps({
+  showSlider: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const emit = defineEmits(['update:showSlider'])
+
 const shadeMapStore = useShadeMapStore();
 const showSlider = ref(false);
 const mode = ref('time');
@@ -262,13 +271,13 @@ watch(showSlider, async (visible) => {
 
 .sun-slider-container {
   position: absolute;
-  bottom: 20px;
+  bottom: 0;
   left: 0;
   right: 0;
   z-index: 2;
-  background: white;
+  background: rgba(255, 255, 255, 0.85);
   border-radius: 12px 12px 0 0;
-  padding: 0.8rem 0 0 0;
+  padding: 0.8rem 0 1.5rem 0;
   box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
 }
 
@@ -363,13 +372,20 @@ watch(showSlider, async (visible) => {
 .marker-tick {
   width: 1px;
   height: 12px;
-  background: #ccc;
+  background: #999;
 }
 
 .marker-label {
   font-size: 0.65rem;
-  color: #666;
+  color: #262626;
   margin-top: 4px;
   white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .sun-toggle-btn {
+    bottom: 250px;
+    right: 40px;
+  }
 }
 </style>
