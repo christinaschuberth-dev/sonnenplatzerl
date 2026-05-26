@@ -53,6 +53,7 @@ async function deletePin(pinId) {
 .card-body {
   display: flex;
   flex-direction: column;
+  padding: 1rem;
   gap: 0.75rem;
 }
 

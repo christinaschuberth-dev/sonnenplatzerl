@@ -95,7 +95,7 @@ li{
 .card-element{
     position: relative;
     background-color: white;
-    width: 100%;
+    width: auto;
     margin: 0.5rem;
     border-radius: 17px;
 }

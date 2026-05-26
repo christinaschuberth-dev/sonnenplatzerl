@@ -18,8 +18,13 @@
 
       <p class="card-text">
         <SunStatusIcon :sunStatus="weatherStore.sunStatus" class="sun-status-icon"/>
-        {{ item.streetname !== 'null' ? item.streetname + ', ' : '' }}{{ item.postcode !== 'null' ? item.postcode + ' ' : '' }}{{ 'Wien' }}
+        {{item.category.name}}
       </p>
+      <p>
+        {{ item.streetname !== 'null' ? item.streetname + ', ' : '' }}{{ item.postcode !== 'null' ? item.postcode + ' ' : '' }}{{ 'Wien' }}
+
+      </p>
+
       <GoogleMapsButton :lat="item.location.lat" :lon="item.location.lng" class="route-button"/>
     </div>
   </div>
