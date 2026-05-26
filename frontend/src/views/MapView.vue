@@ -45,6 +45,9 @@ import {useRoute, useRouter} from "vue-router";
 import SunSlider from "@/components/SunSlider.vue";
 import IntroSlider from "@/components/IntroSlider.vue";
 
+const showSlider = ref(false);
+let geolocate = null;
+
 const outdoorAreaStore = useOutdoorAreaStore()
 const notificationStore = useNotificationStore();
 const newPinStore = useNewPinStore();
@@ -683,19 +686,19 @@ onMounted(async () => {
 
   });
 
-    // LOCATION --------------------------------------------------------------------------------------------
-    // Add geolocate control to the map.
-    const geolocate = new mapboxgl.GeolocateControl({
-      positionOptions: {
-        enableHighAccuracy: true
-      },
-      // When active, map will receive updates to the device's location as it changes.
-      trackUserLocation: true,
-      // Arrow next to the location dot to indicate which direction the device is heading.
-      showUserHeading: true
-    });
+  // LOCATION --------------------------------------------------------------------------------------------
+  // Add geolocate control to the map.
+  geolocate = new mapboxgl.GeolocateControl({
+    positionOptions: {
+      enableHighAccuracy: true
+    },
+    trackUserLocation: true,
+    showUserHeading: true
+  });
 
-  map.addControl(geolocate, 'bottom-left');
+  //POSITION LOCATION BUTTON
+  map.addControl(geolocate, 'bottom-right');
+
 
   map.on('mouseenter', 'locales', () => {
     map.getCanvas().style.cursor = 'pointer';
@@ -874,7 +877,6 @@ onUnmounted(() => {
             :inSunMap="inSunMap"/>
 
       </div>
-
     </div>
 
     <SidePanel
@@ -1318,6 +1320,5 @@ onUnmounted(() => {
     width: 100% !important;
   }
 }
-
 
 </style>

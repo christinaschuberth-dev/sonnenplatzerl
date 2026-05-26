@@ -47,7 +47,7 @@ public class AdminService {
     pending.getLocale().setCenterLng(centroid.getX());
 
     localeRepository.save(pending.getLocale());
-    pendingOutlineRepository.delete(pending);
+    pendingOutlineRepository.delete(pending); //TODO vielleicht hier: deleteById??
   }
 
     public void rejectOutline(int id) {

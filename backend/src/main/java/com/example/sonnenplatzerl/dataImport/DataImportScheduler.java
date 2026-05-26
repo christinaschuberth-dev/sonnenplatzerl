@@ -18,7 +18,7 @@ public class DataImportScheduler {
         this.localeImportService = localeImportService;
     }
 
-    @Scheduled(cron = "0 0 4 L * ?") //(cron = "0 0 4 L * ?")
+    @Scheduled(cron = "0 0 4 L * ?")
             //(fixedRate = 300000)  //zum testen alle 5 Minuten
     public void importData() {
         int counter = 0;

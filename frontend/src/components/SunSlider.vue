@@ -190,7 +190,7 @@ watch(showSlider, async (visible) => {
 </script>
 
 <template>
-  <button class="sun-toggle-btn" @click="showSlider = !showSlider">
+  <button :class="['sun-toggle-btn', { 'slider-open': showSlider }]" @click="showSlider = !showSlider">
     <img
         src="@/assets/sunIcon.svg"
         alt="Sonnensymbol zum Ausklappen der verstellbaren Schattenanzeige."
@@ -247,7 +247,7 @@ watch(showSlider, async (visible) => {
 <style scoped>
 .sun-toggle-btn {
   position: absolute;
-  bottom: 150px;
+  bottom: 105px;
   right: 15px;
   width: 35px;
   height: 35px;
@@ -258,17 +258,22 @@ watch(showSlider, async (visible) => {
   cursor: pointer;
   z-index: 2;
   box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: bottom 0.3s ease;
+}
+
+.sun-toggle-btn.slider-open {
+  bottom: calc(60px + 0.8rem + 2.5rem + 40px); /* Track-Höhe + Padding + Header + 20px Abstand */
 }
 
 .sun-slider-container {
   position: absolute;
-  bottom: 20px;
+  bottom: 0;
   left: 0;
   right: 0;
   z-index: 2;
-  background: white;
+  background: rgba(255, 255, 255, 0.85);
   border-radius: 12px 12px 0 0;
-  padding: 0.8rem 0 0 0;
+  padding: 0.8rem 0 1.5rem 0;
   box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
 }
 
@@ -363,13 +368,20 @@ watch(showSlider, async (visible) => {
 .marker-tick {
   width: 1px;
   height: 12px;
-  background: #ccc;
+  background: #999;
 }
 
 .marker-label {
   font-size: 0.65rem;
-  color: #666;
+  color: #262626;
   margin-top: 4px;
   white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .sun-toggle-btn {
+
+    right: 40px;
+  }
 }
 </style>
