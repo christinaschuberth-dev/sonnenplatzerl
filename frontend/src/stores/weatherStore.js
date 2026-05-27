@@ -9,27 +9,20 @@ export const useWeatherStore = defineStore ('weather', {
         cloudcover: null,
         isDay: null    //1=true, 0=false
     }),
-    getters: {
-        sunStatus(){
-            if(this.cloudcover){
-                if(this.cloudcover > 80) return 'cloudy';
-            }
-            if(/*shadeMap sagt Schatten. Jetzt zum testen:*/true) return 'shade';
-            return 'sunny';
-        }
-    },
     actions: {
         async getWeather() {
             const notificationStore = useNotificationStore();
             try {
                 const response = await axios.get(SERVER);
                 this.cloudcover = response.data.current.cloud_cover;
-                this.isDay = response.data.current.is_day; //TODO: verbinden mit MapView für Nachtmodus auf der Karte
-                //console.log('cloudcover' + this.cloudcover);
-                //console.log('isDay' + this.isDay);
+                this.isDay = response.data.current.is_day;
+
+                if (this.cloudcover > 90) {
+                    notificationStore.showMessage("Das Wetter ist bewölkt. Aktuell gibt's kein Platzerl in der Sonne.", "info");
+                }
             } catch {
-                notificationStore.showMessage('Das aktuelle Wetter konnte nicht geladen werden.', 'error')
+                notificationStore.showMessage('Das aktuelle Wetter konnte nicht geladen werden.', 'error');
             }
         }
     }
-    });
+});

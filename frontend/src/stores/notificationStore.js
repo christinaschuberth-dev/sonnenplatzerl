@@ -13,7 +13,7 @@ export const useNotificationStore = defineStore('notification', {
 
             setTimeout(() => {
                 this.clearMessage()
-            }, 3000)
+            }, 4000)
         },
 
         clearMessage() {

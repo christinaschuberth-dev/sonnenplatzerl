@@ -5,10 +5,6 @@
 
   const weatherStore = useWeatherStore();
 
-  onMounted(() => {
-    weatherStore.getWeather();
-  })
-
 </script>
 
 <template>
