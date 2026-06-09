@@ -5,8 +5,8 @@ const SERVER_OUTDOOR = '/api/locale/outdoor';
 
 export const useOutdoorAreaStore = defineStore('outdoorArea', {
     state: () => ({
-      coordinates: [],  // Array von { lat, lng } Objekten
-      localeId: null,    // für welches Lokal
+      coordinates: [],  // Array of { lat, lng } objects
+      localeId: null,
       startLat: null,
       startLng: null,
     }),

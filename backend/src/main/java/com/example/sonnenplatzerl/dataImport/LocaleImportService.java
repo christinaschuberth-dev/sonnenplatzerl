@@ -23,13 +23,9 @@ public class LocaleImportService {
 
     @Transactional      //bewirkt, dass alle gespeicherten Lokale gesammelt und dann gemeinsam in DB gespeichert werden (sonst immer nur 1 Zeile gespeichert)
     public void processAndSaveLocales(JsonNode response) {
-//        int total = 0;
-//        int skipped = 0;
-//        int saved = 0;
 
         for (JsonNode feature : response.get("elements")) {
-//            total++;
-            //erst überprüfen ob obligatorische Daten vorhanden sind
+            //check if compulsory data is there
             JsonNode properties = feature.get("tags");
             JsonNode geometry = feature.get("geometry");
             String type = feature.get("type").asString();
@@ -44,10 +40,9 @@ public class LocaleImportService {
             }
 
             if (properties == null || properties.get("name") == null || !hasGeometry) {
-//                skipped++;
                 continue;
             }
-            //dann in DTO umwandeln, in Entity umwandeln und speichern
+            //convert to DTO, convert to entity, save
             LocaleImportDAO localeImportDAO = localeMapper.mapNodeToDTO(feature);
             Locale locale = localeMapper.toEntity(localeImportDAO);
             if(locale==null){ //if category not accepted then locale is null
@@ -55,15 +50,6 @@ public class LocaleImportService {
             }
 
             localeJpaRepository.save(locale);
-            //saved++; //testing
-            //if (saved == 1) {
-                //System.out.println("Erstes Lokal gespeichert: " + locale.getName());
-                //System.out.println("Count in DB: " + localeJpaRepository.count());
-            //}
-            //if (saved <= 3) {
-                //System.out.println("OsmId: " + locale.getOsmId() + ", Name: " + locale.getName());
-            //}
         }
-//        System.out.println("Total: " + total + ", Skipped: " + skipped + ", Saved: " + saved);
     }
 }

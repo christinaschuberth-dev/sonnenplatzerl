@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin")   //TODO: Pauline-Ich habe API hinzugefügt. Verwendest du das schon wo??
+@RequestMapping("/api/admin")
 public class AdminInfoController {
 
   private final AdminService adminService;

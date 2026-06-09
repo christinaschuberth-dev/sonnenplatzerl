@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "mapbox-gl": "^3.22.0",
+    "mapbox-gl-shadow-simulator": "^0.68.2",
+    "vue-router": "^5.0.5"
+  }
+}

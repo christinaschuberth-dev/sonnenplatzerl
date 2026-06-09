@@ -29,7 +29,7 @@
 
   const locale = computed(() => localeStore.selectedLocale);
 
-  // inSun: true/false aus der Map, oder null wenn noch nicht berechnet
+  // inSun: true/false from Map, or null if not yet calculated
   const inSun = computed(() => {
     if (!locale.value) return null;
     const val = props.inSunMap[locale.value.localeId];

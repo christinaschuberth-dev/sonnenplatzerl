@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class OutlineRequestDTO {
     private String type;
-    private double[][][] coordinates;   //GeoJSON Struktur für Polygon
+    private double[][][] coordinates;   //GeoJSON structure for polygone
 
 }

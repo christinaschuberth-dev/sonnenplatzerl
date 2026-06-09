@@ -2,7 +2,7 @@ import {defineStore} from "pinia";
 
 export const useShadeMapStore = defineStore('shadeMap', {
     state: () => ({
-        currentDate: new Date()  // aktuelles Datum + Uhrzeit als Default
+        currentDate: new Date()  //current date and time as Default
     }),
     actions: {
         setDate(year, month, day) {

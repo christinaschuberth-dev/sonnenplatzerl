@@ -17,7 +17,7 @@ export const useLocaleStore = defineStore('locales', {
       if (err.response) {
         this.error = err.response.data?.message || `Serverfehler: ${err.response.status}`;
       } else if (err.request) {
-        // Anfrage wurde gesendet, aber keine Antwort erhalten
+        // Request was sent, but no answer
         this.error = 'Server nicht erreichbar';
       } else {
         this.error = err.message;
@@ -57,11 +57,9 @@ export const useLocaleStore = defineStore('locales', {
       }
     },
     async getLocaleOutlineList(ids) {
-      //console.log(ids)
       try {
         this.error = null;
         const response = await axios.get(SERVER_OUTLINE, { params: { idList: ids } });
-        //console.log(response.data)
         this.outlines = response.data;
       } catch (err) {
         this.handleError(err);

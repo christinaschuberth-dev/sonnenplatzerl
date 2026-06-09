@@ -22,9 +22,9 @@ public class Locale {
     @Column(unique = true)
     private String osmId;
     @Column(columnDefinition = "geometry(Point, 4326)", nullable = false)
-    private Point location;     //verwenden für Marker
-    @Column(columnDefinition = "geometry(Geometry, 4326)")  //Koordinatenreferenzsystem WGS 84, OpenStreetMap verwendet das
-    private Geometry outline; //outline = null sind lokale nur 2 koordinaten                              //Datentyp Geometry erlaubt Polygone, MultiPolygone und einzelne Koordinaten
+    private Point location;     //use for Marker
+    @Column(columnDefinition = "geometry(Geometry, 4326)")  //coordinates reference system WGS 84, OpenStreetMap uses this
+    private Geometry outline; //outline = null ->locale has only two coordinates, no polygone //Geometry allows Polygone, MultiPolygone and simple set of coordinates
     @Column(nullable = false)
     private String name;
     private String city;

@@ -19,7 +19,7 @@ public class DataImportScheduler {
     }
 
     @Scheduled(cron = "0 0 4 L * ?")
-            //(fixedRate = 300000)  //zum testen alle 5 Minuten
+            //(fixedRate = 300000)  //for testing or initializing db
     public void importData() {
         int counter = 0;
         boolean successful = false;

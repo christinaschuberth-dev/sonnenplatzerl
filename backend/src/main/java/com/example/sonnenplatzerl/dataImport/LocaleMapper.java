@@ -29,7 +29,7 @@ public class LocaleMapper {
         this.localeJpaRepository = localeJpaRepository;
     }
 
-    //Hilfsmethode zum Vermeiden von NullPointerException
+    //helper method for avoiding NullPointerException
     private String getTextOrNull(JsonNode properties, String key) {
         JsonNode node = properties.get(key);
         return (node != null && !node.isNull()) ? node.asString() : null;
@@ -41,18 +41,18 @@ public class LocaleMapper {
 
         switch (feature.get("type").asString()) {
 
-            case "node":    //für einfache Koordinaten (Punkte)
+            case "node":    //for simple coordinates (Points)
                 double lat = feature.get("lat").asDouble();
                 double lng = feature.get("lon").asDouble();
                 Point point = geometryFactory.createPoint(new Coordinate(lng, lat));
                 localeImportDAO.setLocation(point);
                 break;
 
-            case "way":     //für Polygone
+            case "way":     //for polygones
                 JsonNode wayGeometry = feature.get("geometry");
                 int size = wayGeometry.size();
                 if (size < 3) break;
-                //Prüfen, ob die erste und letzte Coordinate gleich ist:
+                //check if first and last coordinates are the same
                 Coordinate first = new Coordinate(
                         wayGeometry.get(0).get("lon").asDouble(),
                         wayGeometry.get(0).get("lat").asDouble()
@@ -62,9 +62,9 @@ public class LocaleMapper {
                         wayGeometry.get(size - 1).get("lat").asDouble()
                 );
 
-                // nur als Polygon speichern, wenn der Ring geschlossen ist (also erste und letzte Coordinate gleich ist)
+                // only save as a polygone, if the ring is closed (first and last coordinates are identical)
                 if (!first.equals(last)) {
-                    // nicht geschlossen → nur als Punkt speichern
+                    // ring not closed → save as point
                     localeImportDAO.setLocation(geometryFactory.createPoint(first));
                     break;
                 }
@@ -81,7 +81,7 @@ public class LocaleMapper {
                 localeImportDAO.setLocation(wayPolygon.getCentroid());
                 break;
 
-            case "relation":    //für Multipolygone(vereinfacht-Löcher nicht berücksichtigt)
+            case "relation":    //for multipolygone (simplified-holes are ignored)
                 JsonNode members = feature.get("members");
                 List<Polygon> relationPolygons = new ArrayList<>();
                 for (JsonNode member : members) {
@@ -131,7 +131,7 @@ public class LocaleMapper {
                 break;
         }
 
-        //restliche Felder im DTO setzen
+        //set other fields in DTO
         localeImportDAO.setOsmId(feature.get("type").asString() + "/" + feature.get("id").asString());  //type + id weil sie nur in Kombination einzigartig sind
         localeImportDAO.setName(feature.get("tags").get("name").asString());
         localeImportDAO.setCity(getTextOrNull(properties, "addr:city"));
@@ -185,7 +185,7 @@ public class LocaleMapper {
 
     public Locale toEntity(LocaleImportDAO localeImportDAO) {
 
-        //Prüfen, ob Lokal schon in der DB ist
+        //check if locale is already in DB
         String osmId = localeImportDAO.getOsmId();
         Optional<Locale> existingLocale = localeJpaRepository.findByOsmId(osmId);
 

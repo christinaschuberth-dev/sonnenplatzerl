@@ -13,7 +13,7 @@ export const useUserStore = defineStore('user', {
       if (err.response) {
         this.error = err.response.data?.message || `Serverfehler: ${err.response.status}`;
       } else if (err.request) {
-        // Anfrage wurde gesendet, aber keine Antwort erhalten
+        // Request was sent, but no answer
         this.error = 'Server nicht erreichbar';
       } else {
         this.error = err.message;
