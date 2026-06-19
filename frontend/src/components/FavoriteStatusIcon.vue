@@ -22,7 +22,6 @@ async function toggleFavorite() {
   } else {
     await favoritesStore.addFavorite(props.localeId)
   }
-  console.log('Lokal ist Favorit: ', favoritesStore.isFavorite);
   //emit('refreshMap');
   emit('change');
 

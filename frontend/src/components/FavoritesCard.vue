@@ -36,7 +36,7 @@ const props = defineProps(['category', 'items']);
 }
 
 .empty-state p {
-  color: rgba(136, 136, 136, 0.12);
+  color: rgba(100, 100, 100, 100);
   font-size: 0.9rem;
   padding: 1rem 0;
 }
