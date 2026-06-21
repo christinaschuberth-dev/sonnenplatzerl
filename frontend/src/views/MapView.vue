@@ -793,9 +793,13 @@ onMounted(async () => {
       moveMap.value = false;
     }
 
-    map.getSource('locale-data').setData(featureCollection.value);
+    if (map.getSource('locale-data')) {
+      map.getSource('locale-data').setData(featureCollection.value);
+    }
     await getOutlines();
-    map.getSource('outlines').setData(outlineCollection.value);
+    if (map.getSource('outlines')) {
+      map.getSource('outlines').setData(outlineCollection.value);
+    }
 
     moveMarkersToTop();
   });
