@@ -3,14 +3,15 @@
   import SunStatusIcon from "@/components/SunStatusIcon.vue";
   import { useWeatherStore } from "@/stores/weatherStore.js";
   import { useLocaleStore } from '@/stores/locale.js'
-  import {useUserStore} from "@/stores/user.js";
+  import { useUserStore } from "@/stores/user.js";
   import AddOutsideAreaButton from "@/components/AddOutsideAreaButton.vue";
   import FavoriteStatusIcon from "@/components/FavoriteStatusIcon.vue";
   import {computed, ref} from "vue";
   import { useRoute, useRouter } from 'vue-router';
-  import {useFavoritesStore} from "@/stores/favoritesStore.js";
+  import { useFavoritesStore } from "@/stores/favoritesStore.js";
   import { getCategoryName } from '@/utils/categoryHelper.js'
-  import {formatAddress} from "@/utils/addressHelper.js";
+  import { formatAddress } from "@/utils/addressHelper.js";
+  import { getCuisineName } from '@/utils/cuisineHelper.js';
 
   const props = defineProps({
     inSunMap: {
@@ -81,7 +82,7 @@
         <div class="locale-data-box ps-3">
           <ul class="list-inline mb-1">
             <li class="list-inline-item" v-if="locale.outdoorSeating">Außenbereich</li>
-            <li class="list-inline-item" v-if="locale.cuisine">{{ locale.cuisine }}</li>
+            <li class="list-inline-item" v-if="locale.cuisine">{{ getCuisineName(locale.cuisine) }}</li>
             <li class="list-inline-item" v-if="locale.wheelchair">Barrierefrei</li>
           </ul>
         </div>

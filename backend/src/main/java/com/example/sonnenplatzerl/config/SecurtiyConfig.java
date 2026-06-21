@@ -33,14 +33,13 @@ public class SecurtiyConfig {
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http ) throws Exception {
     return http.csrf( csrf -> csrf.disable() )
-            //TODO delete header, will only allow h2 this way, change before final upload
-            .headers(headers -> headers
-                    .frameOptions(frame -> frame.sameOrigin())  // iframes von gleicher Origin erlauben
-            )
+//            .headers(headers -> headers
+//                    .frameOptions(frame -> frame.sameOrigin())  // iframes von gleicher Origin erlauben
+//            ) //this was needed for h2-database during development
             //which urls are allowed -> and with what clearance
             .authorizeHttpRequests( auth -> auth
                     .requestMatchers( "/api/auth/login", "/api/auth/register", "/api/locale", "/api/locale/outlines", "/api/locale/category", "/api/locale/search" ).permitAll()
-                    .requestMatchers("/h2/**").permitAll()
+                    //.requestMatchers("/h2/**").permitAll()
                     .requestMatchers("/lieblingsLokale", "/updateLieblingsLokale").hasAuthority("USER")
                     .requestMatchers( "/admin" ).hasAuthority( "ADMIN" )
                     .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN") //for checking submitted outlines

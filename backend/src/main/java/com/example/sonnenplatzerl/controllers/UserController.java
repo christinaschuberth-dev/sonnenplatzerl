@@ -52,7 +52,7 @@ public class UserController {
     public ResponseEntity<Void> addPersonalPin(@Valid @RequestBody PersonalPinRequestDTO personalPinRequestDTO) {
         userService.addPin(personalPinRequestDTO);
         return new ResponseEntity<>(HttpStatus.OK);
-    } //TODO: @Valid ergänzen (hier und auch im DTO!)
+    }
 
     //get pins from user
     @GetMapping("/personalPin")

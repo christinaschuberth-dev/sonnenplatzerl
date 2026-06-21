@@ -13,8 +13,8 @@ public class PersonalPinRequestDTO {
     @NotBlank
     private String pinName;
     @NotNull
-    private double lat;
+    private Double lat;
     @NotNull
-    private double lng;
+    private Double lng;
     private String categoryName;
 }
