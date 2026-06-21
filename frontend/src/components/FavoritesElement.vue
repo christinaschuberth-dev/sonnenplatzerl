@@ -3,6 +3,7 @@
   import FavoriteStatusIcon from "@/components/FavoriteStatusIcon.vue";
   import {useWeatherStore} from "@/stores/weatherStore.js";
   import GoogleMapsButton from "@/components/GoogleMapsButton.vue";
+  import {formatAddress} from "@/utils/addressHelper.js";
 
   const props = defineProps(['item']);
   const weatherStore = useWeatherStore();
@@ -21,8 +22,7 @@
         {{item.category.name}}
       </p>
       <p>
-        {{ item.streetname !== 'null' ? item.streetname + ', ' : '' }}{{ item.postcode !== 'null' ? item.postcode + ' ' : '' }}{{ 'Wien' }}
-
+        {{ formatAddress(item.streetname, item.postcode, item.city) }}
       </p>
 
       <GoogleMapsButton :lat="item.location.lat" :lon="item.location.lng" class="route-button"/>
