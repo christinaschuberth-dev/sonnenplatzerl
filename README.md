@@ -45,17 +45,29 @@ Since OSM polygon data for outdoor areas was not usable, outdoor areas can be dr
 sonnenplatzerl/
 ├── frontend/                          # Vue 3 App
 │   ├── src/
-│   │   ├── views/                     # MapView.vue etc.
+│   │   ├── views/                     # MapView.vue, FavoritesView.vue etc.
+│   │   ├── components/                # Reusable UI components
+│   │   ├── stores/                    # Pinia stores
 │   │   ├── router/                    # Vue Router
-│   │   └── ...
+│   │   └── utils/                     # Helper functions (addressHelper, categoryHelper, cuisineHelper)
 │   ├── .env                           # Tokens (not in Git!)
 │   └── .env.example                   # Token template
 └── backend/                           # Spring Boot App
     ├── src/main/java/com/example/sonnenplatzerl/
+    │   ├── components/                # Spring components (e.g. JwtRequestFilter)
+    │   ├── config/                    # Security and app configuration
+    │   ├── controllers/               # REST controllers
+    │   ├── dao/                       # Data Access Objects
     │   ├── dataImport/                # Overpass API import (Scheduler, Service, Mapper)
+    │   ├── dtos/                      # Data Transfer Objects (request & response)
     │   ├── entities/                  # JPA Entities (Locale, Category, PersonalPin, User)
+    │   ├── enums/                     # Enums (e.g. OutlineStatus)
+    │   ├── exception/                 # Custom exceptions
+    │   ├── interfaces/                # Interfaces
+    │   ├── mapper/                    # Entity/DTO mappers
     │   ├── repositories/              # Spring Data Repositories
-    │   └── dto/                       # Data Transfer Objects
+    │   ├── services/                  # Business logic
+    │   └── util/                      # Utility classes (e.g. JwtUtil)
     ├── .env                           # DB credentials (not in Git!)
     ├── .env.example                   # DB credentials template
     └── docker-compose.yml             # PostgreSQL + PostGIS container
